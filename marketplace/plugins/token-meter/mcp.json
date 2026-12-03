@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "token-meter": {
+      "type": "stdio",
+      "command": "/bin/sh",
+      "args": [
+        "${PLUGIN_ROOT}/launch.sh"
+      ],
+      "cwd": "${PLUGIN_ROOT}"
+    }
+  }
+}

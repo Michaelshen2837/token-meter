@@ -1,0 +1,11 @@
+import {build} from 'esbuild';
+import fs from 'node:fs';
+import {createHash} from 'node:crypto';
+const dest=process.argv[2] || 'marketplace/plugins/token-meter';
+await build({entryPoints:['src/server.ts'],outfile:dest+'/server.cjs',bundle:true,platform:'node',format:'cjs',target:'node24',minify:true});
+const chart=await build({entryPoints:['src/panel/dashboard.js'],bundle:true,write:false,minify:true,define:{'process.env.NODE_ENV':'"production"'}});
+const html=fs.readFileSync('src/dashboard.html','utf8').replace('/* panel styles */',()=>fs.readFileSync('src/panel/dashboard.css','utf8')).replace('<!--panel-->',()=>'<script>'+chart.outputFiles[0].text.replace(/<\/script/gi,'<\\/script')+'</script>');
+const revision=createHash('sha256').update(html).digest('hex');
+const file=dest+'/dashboard.html';
+fs.writeFileSync(file+'.tmp',html.replace('__PANEL_BUILD__',revision));
+fs.renameSync(file+'.tmp',file);

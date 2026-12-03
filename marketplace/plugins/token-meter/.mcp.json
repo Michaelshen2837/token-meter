@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "token-meter": {
+      "command": "/bin/sh",
+      "args": [
+        "launch.sh"
+      ],
+      "cwd": ".",
+      "env_vars": [
+        "CODEX_HOME"
+      ]
+    }
+  }
+}

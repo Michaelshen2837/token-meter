@@ -1,0 +1,26 @@
+{
+  "name": "token-meter",
+  "version": "1.0.0",
+  "description": "查看本机 Codex 对话的 Token 用量与估算费用",
+  "author": {
+    "name": "Local Tools"
+  },
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Token 用量",
+        "shortDescription": "按时间和对话查看用量与费用",
+        "category": "Productivity",
+        "developerName": "Local Tools",
+        "capabilities": [
+          "Interactive"
+        ],
+        "defaultPrompt": "打开 Token 用量面板",
+        "logo": "./assets/dialog-pulse.svg",
+        "composerIcon": "./assets/dialog-pulse.svg",
+        "logoDark": "./assets/dialog-pulse-dark.png",
+        "composerIconDark": "./assets/dialog-pulse-dark.png"
+      }
+    }
+  }
+}

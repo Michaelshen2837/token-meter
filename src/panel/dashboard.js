@@ -138,7 +138,15 @@ for(const key of pickerKeys){
  picker.ontoggle=()=>{if(picker.open){for(const other of pickerKeys)if(other!==key)$(other+'Picker').open=false;$(key+'Find').value='';fillPicker(key);$(key+'Find').focus()}};
  $(key+'Find').oninput=()=>fillPicker(key);
  document.addEventListener('click',e=>{if(!picker.contains(e.target))picker.open=false});
- picker.onkeydown=e=>{if(e.key==='Escape'){picker.open=false;$(key+'Label').focus()}};
+ picker.onkeydown=e=>{
+  if(e.key==='Escape'){picker.open=false;$(key+'Label').focus();return}
+  if(!['ArrowDown','ArrowUp'].includes(e.key)||!picker.open)return;
+  e.preventDefault();
+  const items=Array.from($(key+'List').querySelectorAll('button'));
+  const index=items.indexOf(document.activeElement);
+  const next=e.key==='ArrowDown'?index+1:index<0?items.length-1:index-1;
+  if(items.length)items[(next+items.length)%items.length].focus();
+ };
 }
 const amount=(sum,missing,tokens)=>missing&&missing===tokens?'待定价':(missing?'部分 ':'')+money(sum);
 function deltaText(current,previous,format){
@@ -423,7 +431,7 @@ async function connect(){try{
    syncRank();syncMetric();syncTrend();render();$('status').textContent=resume.status;$('refresh').disabled=false;
   }else await refreshUsage();
  }else{
-  const init=await rpc('ui/initialize',{appInfo:{name:'token-meter',version:'1.0.0'},appCapabilities:{},protocolVersion:'2026-01-26'});
+  const init=await rpc('ui/initialize',{appInfo:{name:'token-meter',version:'1.0.1'},appCapabilities:{},protocolVersion:'2026-01-26'});
   setMode(init.hostContext?.displayMode||'inline');
   parent.postMessage({jsonrpc:'2.0',method:'ui/notifications/initialized',params:{}},parentOrigin);
   await refreshUsage();

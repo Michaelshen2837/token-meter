@@ -1,6 +1,6 @@
 {
   "name": "token-meter",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "查看本机 Codex 对话的 Token 用量与估算费用",
   "author": {
     "name": "Local Tools"

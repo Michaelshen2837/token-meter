@@ -10,6 +10,7 @@ import {createHash} from 'node:crypto';
 const home=process.env.CODEX_HOME || join(homedir(),'.codex');
 export const rates: Record<string,number[]> = {
   ...autoReviewRates,
+  'gpt-6.3-astra':[8,.4,10,40],
   'gpt-6.2-sol':[2,.1,2.5,10], 'gpt-6.1-sol':[2,.1,2.5,10], 'gpt-6.2-astra':[8,.4,10,40],
   'gpt-6-astra':[10,1,12.5,50], 'gpt-5.4':[2.5,.25,2.5,15], 'gpt-5.4-mini':[.75,.075,.75,4.5]
 };

@@ -6,7 +6,7 @@
 
 读取当前 Codex 目录的 sessions、archived_sessions（含 Zstandard 压缩日志）、session_index.jsonl 和只读线程数据库。面板显示本机保留的用量事件。名称优先使用重命名记录，缺少标题时使用首条用户消息摘要。统计采用累计计数差值，初次观测采用最近一次请求的用量，避免把继承的历史总量归到新对话。推理 Token 已包含在输出中。
 
-费用按美元估算，采用 2026-11-29 的标准短上下文 API 费率和 30 分钟缓存写入价格。缺少单价的模型仍计入 Token，界面标明未定价部分。插件只在本机运行，无充值、付款或重置操作。[OpenAI API 价格](https://developers.openai.com/api/docs/pricing)
+费用按美元估算，采用标准短上下文 API 费率和 30 分钟缓存写入价格。1.0.2 新增 `gpt-6.3-astra`，每百万 Token 的普通输入、缓存命中、缓存写入和输出分别为 $8、$0.40、$10 和 $40（2026-12-12 核对）。其他模型沿用 2026-11-29 的费率。缺少单价的模型仍计入 Token，界面标明未定价部分。插件只在本机运行，无充值、付款或重置操作。[OpenAI API 价格](https://developers.openai.com/api/docs/pricing)
 
 ## 安装
 

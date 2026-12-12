@@ -431,7 +431,7 @@ async function connect(){try{
    syncRank();syncMetric();syncTrend();render();$('status').textContent=resume.status;$('refresh').disabled=false;
   }else await refreshUsage();
  }else{
-  const init=await rpc('ui/initialize',{appInfo:{name:'token-meter',version:'1.0.1'},appCapabilities:{},protocolVersion:'2026-01-26'});
+  const init=await rpc('ui/initialize',{appInfo:{name:'token-meter',version:'1.0.2'},appCapabilities:{},protocolVersion:'2026-01-26'});
   setMode(init.hostContext?.displayMode||'inline');
   parent.postMessage({jsonrpc:'2.0',method:'ui/notifications/initialized',params:{}},parentOrigin);
   await refreshUsage();

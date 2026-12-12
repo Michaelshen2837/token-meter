@@ -13,7 +13,7 @@ const icons = [
   const data = readFileSync(join(__dirname, 'assets', file)).toString('base64');
   return {src: 'data:' + mimeType + ';base64,' + data, mimeType, sizes: ['128x128'], theme};
 });
-const server=new Server({name:'token-meter',icons,version:'1.0.1'},{capabilities:{resources:{},tools:{}}});
+const server=new Server({name:'token-meter',icons,version:'1.0.2'},{capabilities:{resources:{},tools:{}}});
 // Keep the panel current even when Codex keeps this MCP process alive across builds.
 const panelPath=join(__dirname,'dashboard.html');
 let panel:{stamp:string,revision:string,html:string};

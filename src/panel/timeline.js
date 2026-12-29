@@ -47,13 +47,29 @@ export function axisTicks(timeline,width){
 
 export function trendPoints(timeline,buckets,stop,metric){
   const {edges}=timeline;
-  let sum=0;
+  let sum=0,missing=0,total=0;
   const points=[{time:edges[0],position:0,value:0}];
   for(const [i,b] of buckets.entries()){
     if(edges[i]>=stop)break;
-    sum+=metric==='n'?b.命中输入+b.未命中输入+b.输出:b.cost;
+    const tokens=b.命中输入+b.未命中输入+b.输出;
+    total+=tokens;
+    missing+=b.missing||0;
+    sum+=metric==='n'?tokens:b.cost;
     const time=Math.min(stop,edges[i+1]);
-    points.push({time,position:i+(time-edges[i])/(edges[i+1]-edges[i]),value:sum});
+    points.push({time,position:i+(time-edges[i])/(edges[i+1]-edges[i]),value:metric==='cost'&&missing>0&&missing===total?null:sum,missing});
   }
   return points;
+}
+
+// End is exclusive. Midnight belongs to the close of the preceding display day.
+export function compactRange(start,end){
+  const first=new Date(start),last=new Date(Math.max(start,end-1));
+  const years=first.getFullYear()!==last.getFullYear();
+  const day=d=>(years?d.getFullYear()+'/':'')+date(d);
+  const midnight=t=>new Date(t).setHours(0,0,0,0)===t;
+  const same=first.toDateString()===last.toDateString();
+  if(midnight(start)&&midnight(end)&&end>start){
+    return same?day(first)+' 全天':day(first)+' – '+day(last);
+  }
+  return day(first)+' '+clock(start)+' – '+(same?'':day(last)+' ')+(midnight(end)&&end>start?'24:00':clock(end));
 }

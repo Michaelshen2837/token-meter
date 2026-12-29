@@ -10,6 +10,7 @@ import {createHash} from 'node:crypto';
 const home=process.env.CODEX_HOME || join(homedir(),'.codex');
 export const rates: Record<string,number[]> = {
   ...autoReviewRates,
+  'gpt-6-luna':[.1,.01,.125,.5],
   'gpt-6.3-astra':[8,.4,10,40],
   'gpt-6.2-sol':[2,.1,2.5,10], 'gpt-6.1-sol':[2,.1,2.5,10], 'gpt-6.2-astra':[8,.4,10,40],
   'gpt-6-astra':[10,1,12.5,50], 'gpt-5.4':[2.5,.25,2.5,15], 'gpt-5.4-mini':[.75,.075,.75,4.5]
@@ -41,11 +42,20 @@ function titles(activity:Record<string,number>, created:Record<string,number>){
 export function snapshot(){
   if(previous&&Date.now()-checked<2000)return previous;
   const seen=new Set<string>(),threads={}, rows=new Map<string,{event:Row,n:number}>();
-  let unreadable=0,skipped=0;
+  let unreadable=0,skipped=0,unreadableFolders=0,denied=false;
+  function recordError(error:unknown){
+    const code=(error as NodeJS.ErrnoException).code;
+    denied ||= code==='EACCES'||code==='EPERM';
+  }
   for(const folder of ['sessions','archived_sessions']){
     const root=join(home,folder);
-    if(!fs.existsSync(root))continue;
-    for(const entry of fs.readdirSync(root,{recursive:true,withFileTypes:true})){
+    let entries;
+    try{entries=fs.readdirSync(root,{recursive:true,withFileTypes:true})}
+    catch(error){
+      if((error as NodeJS.ErrnoException).code==='ENOENT')continue;
+      unreadableFolders++;recordError(error);continue;
+    }
+    for(const entry of entries){
       if(!entry.isFile()||!entry.name.match(/\.jsonl(?:\.zst)?$/))continue;
       const path=join(entry.parentPath,entry.name), packed=path.endsWith('.zst');
       seen.add(path);
@@ -62,8 +72,11 @@ export function snapshot(){
           log.offset=packed?stat.size:log.offset+length;
         }
         log.modified=stat.mtimeMs; cache.set(path,log);
-      }catch{unreadable++}
+      }catch(error){unreadable++;recordError(error);cache.delete(path)}
     }
+  }
+  if((unreadable||unreadableFolders)&&seen.size===unreadable){
+    throw Error(denied?'无法读取日志，请检查读取权限':'无法读取日志，请检查本机日志文件');
   }
   const activity:Record<string,number>={};
   const created:Record<string,number>={};
@@ -107,7 +120,7 @@ export function snapshot(){
     if(owner)attributed[1]=owner;
     return Array(n).fill(attributed);
   }).sort((a,b)=>a[0]-b[0]);
-  const usage={threads,activity,created,events,rates,skipped,unreadable};
+  const usage={threads,activity,created,events,rates,skipped,unreadable,unreadableFolders,denied};
   checked=Date.now();
   previous={usage,revision:createHash('sha256').update(JSON.stringify(usage)).digest('hex')};
   return previous;

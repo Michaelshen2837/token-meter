@@ -24,3 +24,9 @@ export function timeRange(choice,now,{from,to,origin}={}){
 export function hourlyRange(choice,start,end){
   return ['today','yesterday','24'].includes(choice)||(choice==='custom'&&end-start<=24*hour);
 }
+
+// Keep local calendar boundaries even on days with a daylight-saving transition.
+export function wholeDay(date){
+  const day=date.split('T')[0];
+  return [day+'T00:00',day+'T23:59'];
+}

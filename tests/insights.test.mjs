@@ -6,15 +6,15 @@ import {axisTicks,trendPoints} from '../src/panel/timeline.js';
 import {historyIndex,heatBuckets,contributors} from '../src/panel/insights.js';
 
 const start=+new Date(2026,11,31), now=+new Date(2027,0,2,12);
-const usage={rates:{M:[3,1,4,6],'codex-auto-review':[0,0,0,0]},created:{a:start-3*86400000},events:[
- [start,'a','M',100,60,0,8,2],[now-100,'a','codex-auto-review',9,4,0,1,0],
+const usage={rates:{M:[3,1,4,6],'free-model':[0,0,0,0]},created:{a:start-3*86400000},events:[
+ [start,'a','M',100,60,0,8,2],[now-100,'a','free-model',9,4,0,1,0],
  [now-20,'b','U',10,6,0,3,0]
 ]};
 test('all-time origins follow creation of matching chats and use the first event as fallback',()=>{
  const h=historyIndex(usage);
  assert.equal(h.origin('','M'),usage.created.a);assert.equal(h.origin('a','M'),usage.created.a);
  assert.equal(h.origin('b','U'),now-20);assert.equal(h.origin('a','U'),null);
- assert.deepEqual([...h.latest].sort((a,b)=>b[1]-a[1]).map(([m])=>m),['U','codex-auto-review','M']);
+ assert.deepEqual([...h.latest].sort((a,b)=>b[1]-a[1]).map(([m])=>m),['U','free-model','M']);
 });
 test('local days, savings and cumulative endpoints reconcile with filtered totals',()=>{
  const r=aggregate(usage,'all',start,now,'','');

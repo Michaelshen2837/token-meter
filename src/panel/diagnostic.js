@@ -1,8 +1,10 @@
+import {icons} from './visuals.js';
+import {money} from './presentation.js';
 import {compactMenu} from './compact-menu.js';
 import {recordsFor} from './period-analysis.js';
 
 const counts=new Intl.NumberFormat('zh-CN');
-const dollars=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:6});
+
 const timestamp=new Intl.DateTimeFormat('zh-CN',{dateStyle:'short',timeStyle:'medium',hourCycle:'h23'});
 export function diagnostic(container,state,events,rates,start,end){
   const heading=document.createElement('div'),order=document.createElement('select');
@@ -17,7 +19,7 @@ export function diagnostic(container,state,events,rates,start,end){
   status.setAttribute('role','status');
   more.textContent='再显示 20 笔';
   container.append(heading,list,status,more);
-  const menu=compactMenu(order,()=>'M4 6h15M4 12h10M4 18h6m7-5v7m-3-3 3 3 3-3');
+  const menu=compactMenu(order,()=>icons.sort);
   let records;
   function fill(reset){
     if(reset){
@@ -31,7 +33,7 @@ export function diagnostic(container,state,events,rates,start,end){
       const details=document.createElement('details'),summary=document.createElement('summary');
       const stamp=document.createElement('small'),name=document.createElement('span'),usage=document.createElement('b');
       stamp.textContent=timestamp.format(time);name.textContent=model;
-      usage.textContent=counts.format(tokens)+' Token · '+(cost===null?'待定价':dollars.format(cost));
+      usage.textContent=counts.format(tokens)+' Token · '+(cost===null?'待定价':money(cost));
       const text=document.createElement('span');text.append(stamp,name,usage);summary.append(text);
       const parts=document.createElement('p');
       parts.textContent='命中输入 '+counts.format(hit)+' · 未命中输入 '+counts.format(input-hit)+' · 输出 '+counts.format(output)+'（其中推理 '+counts.format(reason)+'）';

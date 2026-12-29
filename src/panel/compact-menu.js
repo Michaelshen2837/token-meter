@@ -1,3 +1,5 @@
+import {icon,icons} from './visuals.js';
+import {revealItem} from './navigation.js';
 // The select holds the value used by the chart and table, including programmatic changes.
 export function compactMenu(select, iconFor) {
   const trigger = document.createElement('button');
@@ -13,25 +15,15 @@ export function compactMenu(select, iconFor) {
   trigger.setAttribute('aria-controls',menu.id);
   trigger.setAttribute('aria-haspopup','menu');
 
-  const ns = 'http://www.w3.org/2000/svg';
-  function icon(path) {
-    const svg = document.createElementNS(ns,'svg');
-    svg.setAttribute('viewBox','0 0 24 24');
-    svg.setAttribute('aria-hidden','true');
-    const line = document.createElementNS(ns,'path');
-    line.setAttribute('d',path);
-    svg.append(line);
-    return svg;
-  }
   const glyph = icon(iconFor(select.value));
   const label = document.createElement('span');
-  trigger.append(glyph,label,icon('m7 10 5 5 5-5'));
+  trigger.append(glyph,label,icon(icons.chevron));
   const items = Array.from(select.options, option => {
     const item = document.createElement('button');
     item.type = 'button';
     item.tabIndex = -1;
     item.setAttribute('role','menuitemradio');
-    item.append(option.text,icon('m5 12 4 4 10-10'));
+    item.append(option.text,icon(icons.check));
     item.onclick = () => {
       select.value = option.value;
       sync();
@@ -56,14 +48,25 @@ export function compactMenu(select, iconFor) {
     const {width,height} = menu.getBoundingClientRect();
     const left = Math.max(4,Math.min(rect.right-width,innerWidth-width-4));
     const below = rect.bottom+4;
-    const top = below+height <= innerHeight-4 ? below : Math.max(4,rect.top-height-4);
+    const preferred=below+height<=innerHeight-4?below:rect.top-height-4;
+    const top=Math.max(4,Math.min(preferred,innerHeight-height-4));
     menu.style.left = left+'px';
     menu.style.top = top+'px';
   }
+  function focusItem(item){
+    item.focus({preventScroll:true});
+    revealItem(menu,item);
+  }
+  function resize(){
+    place();
+    if(menu.contains(document.activeElement))revealItem(menu,document.activeElement);
+  }
+  const observer=new ResizeObserver(resize);
   function open() {
     if (!menu.matches(':popover-open')) menu.showPopover({source:trigger});
+    observer.observe(menu);
     place();
-    items[select.selectedIndex].focus({preventScroll:true});
+    focusItem(items[select.selectedIndex]);
   }
   trigger.onkeydown = event => {
     if (['ArrowDown','ArrowUp'].includes(event.key)) {event.preventDefault();open()}
@@ -77,7 +80,7 @@ export function compactMenu(select, iconFor) {
       event.preventDefault();
       const next = event.key==='Home'?0:event.key==='End'?items.length-1:
         (index+(event.key==='ArrowDown'?1:-1)+items.length)%items.length;
-      items[next].focus({preventScroll:true});
+      focusItem(items[next]);
     }
   };
   menu.addEventListener('toggle',()=>{
@@ -85,10 +88,11 @@ export function compactMenu(select, iconFor) {
     trigger.setAttribute('aria-expanded',String(opened));
     if(opened){
       document.addEventListener('scroll',place,true);
-      window.addEventListener('resize',place);
+      window.addEventListener('resize',resize);
     }else{
+      observer.disconnect();
       document.removeEventListener('scroll',place,true);
-      window.removeEventListener('resize',place);
+      window.removeEventListener('resize',resize);
     }
   });
   // Native light-dismiss treats the invoker as part of the popover.
@@ -103,10 +107,11 @@ export function compactMenu(select, iconFor) {
   select.addEventListener('change',sync);
   sync();
   sync.dispose=()=>{
+    observer.disconnect();
     menu.hidePopover();
     menu.remove();trigger.remove();
     document.removeEventListener('scroll',place,true);
-    window.removeEventListener('resize',place);
+    window.removeEventListener('resize',resize);
     select.removeEventListener('change',sync);
   };
   return sync;

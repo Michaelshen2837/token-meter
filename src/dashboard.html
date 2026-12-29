@@ -2,7 +2,7 @@
 <meta name="panel-build" content="__PANEL_BUILD__"><title>Token 用量</title>
 <style>/* panel styles */</style>
 <header>
-  <div class="identity"><h1>Token Analytics</h1><small>1.0.8</small></div>
+  <div class="identity"><h1>Token Analytics</h1><small>1.1.0</small></div>
   <div class="panel-actions">
     <button type="button" id="refresh" data-icon="refresh" aria-label="刷新用量" title="刷新用量" disabled></button>
     <button type="button" id="full" data-icon="full" aria-label="全屏显示" title="全屏显示" hidden></button>
@@ -41,7 +41,7 @@
 <div id="bucketDetail" hidden><div class="top"><strong id="bucketTime"></strong><button id="clearBucket">清除</button></div><ol id="leaders"></ol><p id="bucketModels"></p><button id="showBucket">查看全部</button></div></section><section><div class="top"><h2 data-icon="trend">累计消耗</h2><select id="trendMetric" aria-label="累计图指标"><option value="cost">费用 USD</option><option value="n">Token</option></select></div><div id="line"></div></section></div>
 <section class="heat-section"><div class="top"><h2 data-icon="heat">用量热力图</h2><div class="heat-controls"><select id="heatRange" aria-label="热力图时间"><option value="follow">跟随顶部</option></select><button id="heatReset" hidden>恢复默认</button></div></div>
 <div id="heatCustom" class="filter-extra" hidden><label>开始时间（选日期看全天）<input type="datetime-local" id="heatFrom"></label><label>结束时间（含该分钟）<input type="datetime-local" id="heatTo"></label></div>
-<div id="heatDays" role="group" aria-label="分时段 Token 用量，方向键移动，Home 和 End 跳到首尾，回车查看时段"></div><div id="heatTip" role="tooltip" popover="manual"></div></section>
+<small id="heatDate" hidden></small><div id="heatDays" role="group" aria-label="分时段 Token 用量，方向键移动，Home 和 End 跳到首尾，回车查看时段"></div><div id="heatTip" role="tooltip" popover="manual"></div></section>
 <section><div class="top chat-toolbar"><div class="chat-heading"><h2 tabindex="-1" id="chatTitle" data-icon="chat">对话明细</h2><select id="rank" aria-label="对话排序"><option value="recent">最近活跃</option><option value="n">Token 最多</option><option value="cost">费用最高</option></select></div><input id="search" aria-label="搜索对话名称" placeholder="搜索对话名称"></div>
 <div id="tableScope" hidden><small id="tableRange"></small><button type="button" id="allBuckets">返回全部时段</button></div>
 <div class="scroll usage-table"><table><thead><tr><th>对话名称</th><th>Token</th><th>估算 <span class="unit">USD</span></th><th>Token 构成</th></tr></thead><tbody id="rows"></tbody></table></div><p id="empty"></p></section>

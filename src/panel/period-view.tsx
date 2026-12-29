@@ -7,7 +7,7 @@ import {ResponsiveContainer,LineChart,Line,XAxis,YAxis,CartesianGrid,Tooltip} fr
 import {compactRange} from './timeline.js';
 import {timeRange} from './ranges.js';
 import {previousPeriod} from './comparison.js';
-import {summarizePeriod} from './period-analysis.js';
+import {summarizePeriod,hourlyPositions} from './period-analysis.js';
 
 const unavailable=p=>unpriced(p?.n,p?.unknown);
 const chartValue=(p,metric)=>metric==='cost'&&unavailable(p)?null:p?.[metric];
@@ -20,10 +20,6 @@ function difference(a,b,format){
   const delta=a-b;
   return (delta>0?'+':'')+format(delta)+(b?'（'+(delta>0?'+':'')+percentage(delta/b*100)+'）':'');
 }
-function clockHour(time){
-  const d=new Date(time);
-  return d.getHours()+d.getMinutes()/60+d.getSeconds()/3600+d.getMilliseconds()/3600000;
-}
 function TodaySeries({periods,metric}){
   const container=React.useRef(null);
   const [width,setWidth]=useState(360),[active,setActive]=useState(null);
@@ -33,9 +29,9 @@ function TodaySeries({periods,metric}){
     return ()=>observer.disconnect();
   },[]);
   const left=58,right=Math.max(left+1,width-26),top=12,bottom=151;
-  const points=useMemo(()=>periods.map((period,index)=>period.buckets.map(bucket=>({
-    bucket, hour:index===1&&bucket.end===period.end?24:clockHour(bucket.end), value:chartValue(bucket,metric)
-  }))),[periods,metric]);
+  const points=useMemo(()=>periods.map((period,index)=>
+    hourlyPositions(period,index===1).map(({bucket,hour})=>({bucket,hour,value:chartValue(bucket,metric)}))
+  ),[periods,metric]);
   const peak=useMemo(()=>Math.max(0,...points.flat().map(p=>p.value))||1,[points]);
   const maximum=metric==='cost'?Math.ceil(peak*50)/50:peak;
   const hours=useMemo(()=>[...new Set(points.flat().map(p=>p.hour))].sort((a,b)=>a-b),[points]);
@@ -77,7 +73,7 @@ function TodaySeries({periods,metric}){
       </svg>
       {selected!==null&&<div role="status" className="bucket-tip compare-tip today-tip" style={{left:Math.max(0,Math.min(width-230,x(selected)+6))}}>
         {points.map((series,i)=>{
-          const p=series.find(item=>item.hour===selected)??(i===1?series.find(item=>new Date(item.bucket.start).getHours()===Math.ceil(selected)-1):null);
+          const p=series.find(item=>item.hour===selected)??(i===1?series.find(item=>item.hour===Math.floor(selected)):null);
           if(!p)return null;
           return <div key={i}><b>{i?'昨天':'今天'}</b> {metric==='cost'?cash(p.bucket):number.format(p.value)+' Token'}<small>{rangeLabel(p.bucket)}</small></div>;
         })}

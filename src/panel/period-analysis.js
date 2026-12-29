@@ -38,3 +38,16 @@ export function summarizePeriod(usage,[start,end],chat,model,hourly){
   }
   return {start,end,summary,models,buckets};
 }
+
+// Anchor each interval at its start. Extend the final value to the cutoff
+// for drawing only, without adding a bucket to the usage totals.
+export function hourlyPositions(period,fullDay){
+  function hour(time){
+    const d=new Date(time);
+    return d.getHours()+d.getMinutes()/60+d.getSeconds()/3600+d.getMilliseconds()/3600000;
+  }
+  const points=period.buckets.map(bucket=>({bucket,hour:hour(bucket.start)}));
+  const last=period.buckets.at(-1);
+  if(last)points.push({bucket:last,hour:fullDay?24:hour(period.end)});
+  return points;
+}

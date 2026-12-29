@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {recordsFor,summarizePeriod} from '../src/panel/period-analysis.js';
+import {recordsFor,summarizePeriod,hourlyPositions} from '../src/panel/period-analysis.js';
 import {aggregate} from '../src/panel/aggregate.js';
 
 const start=+new Date(2024,1,29,23,30),hour=3600000;
@@ -68,4 +68,22 @@ test('full yesterday includes late usage beyond the same-time summary across mon
  const empty=summarizePeriod({...data,events:[]},[a,b],'','',true);
  assert.equal(empty.buckets.length,24);assert.equal(empty.buckets.at(-1).end,start);
  assert.ok(empty.buckets.every(b=>b.n===0&&b.cost===0));
+});
+
+test('midnight comparison anchors real hourly values at 00:00 and preserves cutoffs',()=>{
+ const midnight=+new Date(2026,11,29);
+ const usage={rates:{M:[1,0,0,0]},events:[[midnight,'x','M',123,0,0,0,0],[midnight+hour,'x','M',456,0,0,0,0]]};
+ for(const [stop,expected] of [[0,[]],[.25,[0,.25]],[1,[0,1]],[1.5,[0,1,1.5]]]){
+  const period=summarizePeriod(usage,[midnight,midnight+stop*hour],'','',true);
+  const points=hourlyPositions(period,false);
+  assert.deepEqual(points.map(p=>p.hour),expected);
+  if(stop)assert.equal(points[0].bucket.n,123);
+  if(stop>1)assert.equal(points[1].bucket.n,456);
+ }
+ const day=summarizePeriod(usage,[midnight,midnight+24*hour],'','',true);
+ const line=hourlyPositions(day,true);
+ assert.deepEqual(line.map(p=>p.hour),Array.from({length:25},(_,i)=>i));
+ assert.equal(line.at(-1).bucket,day.buckets[23]);
+ assert.equal(day.buckets.length,24);
+ assert.equal(day.summary.n,579);
 });

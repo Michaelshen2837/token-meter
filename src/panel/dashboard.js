@@ -389,25 +389,30 @@ function renderHeat(){
  const buckets=heatBuckets(usage.events,start,end,hourly,chat,model);
  const max=buckets.reduce((n,b)=>Math.max(n,b.tokens),1);
  cells.replaceChildren();
+ const caption=$('heatDate');
+ caption.hidden=!buckets.length;
+ if(buckets.length){
+  const first=new Date(start),last=new Date(end-1);
+  const date=d=>d.toLocaleDateString('zh-CN',{year:'numeric',month:'numeric',day:'numeric'});
+  caption.textContent=first.toDateString()===last.toDateString()?date(first):date(first)+' – '+date(last);
+ }
  if(!buckets.length){cells.textContent=choice==='custom'?'请选择有效的起止时间。':'没有用量记录';return}
  const fragment=document.createDocumentFragment();
  let previous;
  const current=Math.max(0,buckets.findIndex(bucket=>String(bucket.start)===activeHeatStart));
  for(const [index,bucket] of buckets.entries()){
   const day=new Date(bucket.start),button=document.createElement('button');
-  const newYear=!previous||day.getFullYear()!==previous.getFullYear();
-  const newDay=!previous||day.toDateString()!==previous.toDateString();
-  const newMonth=newYear||day.getMonth()!==previous.getMonth();
-  const dateLabel=(newYear?day.getFullYear()+'年\n':'')+(newMonth||hourly?day.getMonth()+1+'/':'')+day.getDate();
+  const newMonth=!previous||day.getMonth()!==previous.getMonth();
   button.type='button';
   button.dataset.start=String(bucket.start);
   button.dataset.index=String(index);
   button.tabIndex=index===current?0:-1;
-  button.textContent=hourly?(newDay?dateLabel+'\n':'')+clockLabel.format(day):dateLabel;
+  button.textContent=hourly?clockLabel.format(day):(newMonth?day.getMonth()+1+'/':'')+day.getDate();
   const time=hourly||bucket.start!==new Date(bucket.start).setHours(0,0,0,0)||bucket.end!==new Date(bucket.start).setHours(24,0,0,0)
    ?fullStamp.format(day)+' – '+fullStamp.format(bucket.end):day.toLocaleDateString('zh-CN');
   button.setAttribute('aria-label',time+'\n'+fmt(bucket.tokens)+' Token');
-  button.style.setProperty('--heat',bucket.tokens?Math.round(22+74*Math.sqrt(bucket.tokens/max))+'%':'0%');
+  if(bucket.tokens)button.style.setProperty('--heat',Math.round(22+74*Math.sqrt(bucket.tokens/max))+'%');
+  else button.className='heat-empty';
   if(bucket.tokens/max>.36)button.className='heat-high';
   button.onpointerenter=()=>showHeatTip(button);
   button.onblur=button.onpointerleave=hideHeatTip;
@@ -547,7 +552,7 @@ async function connect(){try{
    syncRank();syncMetric();syncTrend();render();$('status').textContent=resume.status;$('refresh').disabled=false;
   }else await refreshUsage();
  }else{
-  const init=await rpc('ui/initialize',{appInfo:{name:'token-meter',version:'1.0.8'},appCapabilities:{},protocolVersion:'2026-01-26'});
+  const init=await rpc('ui/initialize',{appInfo:{name:'token-meter',version:'1.1.0'},appCapabilities:{},protocolVersion:'2026-01-26'});
   setMode(init.hostContext?.displayMode||'inline');
   parent.postMessage({jsonrpc:'2.0',method:'ui/notifications/initialized',params:{}},parentOrigin);
   await refreshUsage();

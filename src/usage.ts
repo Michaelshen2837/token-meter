@@ -39,8 +39,10 @@ function titles(activity:Record<string,number>, created:Record<string,number>){
   }
   return names;
 }
-export function snapshot(){
-  if(previous&&Date.now()-checked<2000)return previous;
+export function snapshot({refresh=false}={}){
+  // Queries in a batch can share a snapshot. Opening or refreshing the panel
+  // always checks for newly completed log entries, even within that batch.
+  if(!refresh&&previous&&Date.now()-checked<2000)return previous;
   const seen=new Set<string>(),threads={}, rows=new Map<string,{event:Row,n:number}>();
   let unreadable=0,skipped=0,unreadableFolders=0,denied=false;
   function recordError(error:unknown){

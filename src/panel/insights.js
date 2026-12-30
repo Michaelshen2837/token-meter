@@ -51,3 +51,17 @@ export function contributors(groups,previous){
   const rest=[...up.slice(3),...down.slice(3)];
   return {up:up.slice(0,3),down:down.slice(0,3),rest:rest.length?rest.reduce((n,x)=>n+x.delta,0):null};
 }
+
+// Divergent histories need their own numeric scale. Keep equal values in the
+// same tier, and keep zero separate even when one outlier dominates the grid.
+export function heatScale(buckets){
+  const values=buckets.map(b=>b.tokens).filter(n=>n>0).sort((a,b)=>a-b);
+  const max=values.at(-1)??0;
+  const levels=[.25,.5,.75].map(f=>values.length>=8?values[Math.floor((values.length-1)*f)]:Math.floor(max*f));
+  const level=n=>!n?0:n===max?4:n<=levels[0]?1:n<=levels[1]?2:n<=levels[2]?3:4;
+  const bounds=[0,1,2,3,4].map(tier=>{
+    const subset=values.filter(n=>level(n)===tier);
+    return tier===0?[0,0]:subset.length?[subset[0],subset.at(-1)]:null;
+  });
+  return {max,level,bounds};
+}

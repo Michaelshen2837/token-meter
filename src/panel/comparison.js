@@ -36,3 +36,11 @@ export function previousTotals(usage,period,chat,model,byChat) {
   }
   return {tokens,cost,missing};
 }
+
+// Keep the summary window separate from the full previous-day curve.
+export function comparisonWindow(choice,start,end){
+  const prev=previousPeriod(choice,start,end);
+  if(!prev)return null;
+  return {prev,curve:choice==='today'?[prev[0],start]:prev,
+    label:choice==='today'?'昨日同期':'上期',curveLabel:choice==='today'?'昨日全天':'上期'};
+}

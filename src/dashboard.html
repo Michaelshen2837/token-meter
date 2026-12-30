@@ -1,51 +1,15 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="panel-build" content="__PANEL_BUILD__"><title>Token 用量</title>
-<style>/* panel styles */</style>
-<header>
-  <div class="identity"><h1>Token Analytics</h1><small>1.1.0</small></div>
-  <div class="panel-actions">
-    <button type="button" id="refresh" data-icon="refresh" aria-label="刷新用量" title="刷新用量" disabled></button>
-    <button type="button" id="full" data-icon="full" aria-label="全屏显示" title="全屏显示" hidden></button>
-  </div>
-  <div id="status" role="status">正在连接…</div>
-</header>
-<div id="refreshError" role="alert" hidden></div>
-<div id="coverage" role="status" hidden></div>
-<div class="filters"><details class="picker" id="rangePicker">
- <summary id="rangeLabel"><small>时间</small><span id="rangeValue"></span></summary>
- <div class="panel"><input id="rangeFind" aria-label="搜索时间" placeholder="搜索时间"><div class="options" id="rangeList"></div></div>
-</details><select hidden id="range"><option value="today">今天</option><option value="yesterday">昨天</option><option value="24">近 24 小时</option><option value="168">近 7 天</option><option value="720">近 30 天</option><option value="month">本月</option><option value="lastMonth">上月</option><option value="all">全部时间</option><option value="custom">自定义</option></select><details class="picker" id="chatPicker">
- <summary id="chatLabel"><small>对话</small><span id="chatValue"></span></summary>
- <div class="panel"><input id="chatFind" aria-label="搜索对话" placeholder="搜索对话"><div class="options" id="chatList"></div></div>
-</details><select hidden id="chat"><option value="">全部对话</option></select><details class="picker" id="modelPicker">
- <summary id="modelLabel"><small>模型</small><span id="modelValue"></span></summary>
- <div class="panel"><input id="modelFind" aria-label="搜索模型" placeholder="搜索模型"><div class="options" id="modelList"></div></div>
-</details><select hidden id="model"><option value="">全部模型</option></select><button id="compareToggle" aria-controls="comparison" aria-expanded="false">对比</button></div><div class="filter-extra"><label hidden id="fromLabel">开始时间（选日期看全天）<input type="datetime-local" id="from"></label><label hidden id="toLabel">结束时间（含该分钟）<input type="datetime-local" id="to"></label></div>
-<p id="error" role="alert"></p><div class="cards">
-  <article class="token-card"><span>总 Token</span><b id="total">—</b><small id="tokenDelta" hidden></small>
-    <dl class="token-split">
-      <div><dt>输入</dt><dd id="input">—</dd></div>
-      <div><dt>输出</dt><dd id="output">—</dd><dd class="reason" id="reason"></dd></div>
-    </dl>
-  </article>
-  <article><span>估算费用 · USD</span><b id="cost">—</b><small id="costDelta" hidden></small>
-    <div class="cost-detail"><dl id="costParts"></dl>
-      <details id="drivers" hidden><summary>费用变化明细</summary><div id="driverRows"></div></details>
-    </div></article>
-  <article class="hit-card"><span>缓存命中率</span><b id="hit">—</b><small id="saving"></small>
-    <dl class="cache-split"><div><dt>命中输入</dt><dd id="cached">—</dd></div><div><dt>未命中输入</dt><dd id="uncached">—</dd></div></dl>
-  </article>
-</div>
-<section id="comparison" aria-label="跨期对照" hidden></section>
-<div class="charts"><section><div class="top"><h2 data-icon="bars">分时消耗</h2><select id="metric" aria-label="分时图指标"><option value="n">Token</option><option value="cost">费用 USD</option></select></div><div id="bars" tabindex="0" role="group" aria-label="分时消耗，左右方向键选择时段，Escape 清除"></div>
-<div id="bucketDetail" hidden><div class="top"><strong id="bucketTime"></strong><button id="clearBucket">清除</button></div><ol id="leaders"></ol><p id="bucketModels"></p><button id="showBucket">查看全部</button></div></section><section><div class="top"><h2 data-icon="trend">累计消耗</h2><select id="trendMetric" aria-label="累计图指标"><option value="cost">费用 USD</option><option value="n">Token</option></select></div><div id="line"></div></section></div>
-<section class="heat-section"><div class="top"><h2 data-icon="heat">用量热力图</h2><div class="heat-controls"><select id="heatRange" aria-label="热力图时间"><option value="follow">跟随顶部</option></select><button id="heatReset" hidden>恢复默认</button></div></div>
-<div id="heatCustom" class="filter-extra" hidden><label>开始时间（选日期看全天）<input type="datetime-local" id="heatFrom"></label><label>结束时间（含该分钟）<input type="datetime-local" id="heatTo"></label></div>
-<small id="heatDate" hidden></small><div id="heatDays" role="group" aria-label="分时段 Token 用量，方向键移动，Home 和 End 跳到首尾，回车查看时段"></div><div id="heatTip" role="tooltip" popover="manual"></div></section>
-<section><div class="top chat-toolbar"><div class="chat-heading"><h2 tabindex="-1" id="chatTitle" data-icon="chat">对话明细</h2><select id="rank" aria-label="对话排序"><option value="recent">最近活跃</option><option value="n">Token 最多</option><option value="cost">费用最高</option></select></div><input id="search" aria-label="搜索对话名称" placeholder="搜索对话名称"></div>
-<div id="tableScope" hidden><small id="tableRange"></small><button type="button" id="allBuckets">返回全部时段</button></div>
-<div class="scroll usage-table"><table><thead><tr><th>对话名称</th><th>Token</th><th>估算 <span class="unit">USD</span></th><th>Token 构成</th></tr></thead><tbody id="rows"></tbody></table></div><p id="empty"></p></section>
-<section style="margin-top:12px"><div class="top"><h2 data-icon="models">模型明细</h2><button id="csv" disabled>导出筛选结果 CSV</button></div><div class="scroll usage-table"><table><thead><tr><th>模型</th><th>Token</th><th>估算 <span class="unit">USD</span></th><th>Token 构成</th></tr></thead><tbody id="models"></tbody></table></div><details id="csvFallback" hidden><summary>复制 CSV 内容</summary><p id="csvScope"></p><textarea aria-labelledby="csvScope" id="csvText" readonly style="width:100%" rows="5"></textarea></details></section><details><summary>估价口径与模型单价</summary><p>按 OpenAI 标准短上下文 API 价格折算美元。缓存读取、普通输入、缓存写入和输出分别计价。缓存写入按 30 分钟档，输出包含推理。订阅账单、工具费、长上下文和速度档位差价未计入。</p><p>单价单位为美元／百万 Token。codex-auto-review 按 GPT-5.6 Luna 单价估算。</p><div class="scroll"><table><thead><tr><th>模型</th><th>输入</th><th>缓存读取</th><th>缓存写入</th><th>输出</th></tr></thead><tbody id="prices"></tbody></table></div></details>
-
-<!--panel-->
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="panel-build" content="__PANEL_BUILD__">
+  <meta name="panel-version" content="2.0.0">
+  <title>Token 用量</title>
+  <style>/* panel styles */</style>
+</head>
+<body>
+  <main id="app"><h1>Token Analytics</h1><p role="status">正在连接…</p></main>
+  <!--panel-->
+</body>
 </html>

@@ -1,0 +1,257 @@
+.short-change {
+  display: none;
+}
+.cards {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: var(--gap);
+}
+.cards article {
+  padding: 0;
+  container-type: inline-size;
+}
+.cards summary {
+  display: grid;
+  gap: 0;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  padding: var(--pad);
+  border-radius: var(--card-radius);
+  cursor: pointer;
+}
+.cards summary::after {
+  grid-area: 1/2;
+  color: var(--muted);
+}
+.cards summary:hover .card-name,
+.cards summary:hover::after {
+  color: var(--accent);
+}
+.cards .card-name {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 550;
+  color: var(--secondary);
+  font-size: 0.875rem;
+}
+.card-name .icon {
+  color: var(--accent);
+}
+.cost-card .icon,
+.cost-card .spark {
+  color: var(--line);
+}
+.card-main,
+.delta,
+.card-foot {
+  grid-column: 1/-1;
+}
+.card-main {
+  margin: 9px 0 3px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-height: 43px;
+}
+.card-main > b {
+  font-size: clamp(1.45rem, 2.6vw, 2.25rem);
+  line-height: 1.15;
+  font-weight: 620;
+  letter-spacing: -0.04em;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+}
+.spark {
+  width: 35%;
+  height: 36px;
+  max-width: 125px;
+  flex: 0 1 auto;
+  min-width: 0;
+  color: var(--accent);
+}
+.delta {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 6px;
+  align-items: baseline;
+}
+.delta span:first-child {
+  color: var(--secondary);
+  font-weight: 500;
+}
+.card-foot {
+  display: flex;
+  flex-direction: column;
+  justify-content: end;
+  gap: 8px;
+  min-height: 32px;
+  margin-top: 16px;
+  font-size: 0.8125rem;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.card-foot b {
+  color: var(--secondary);
+  font-weight: 550;
+}
+.card-foot .pair {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.card-foot .warning {
+  color: var(--warning);
+}
+.strip,
+.usage-track {
+  display: flex;
+  width: 100%;
+  height: 5px;
+  overflow: hidden;
+  border-radius: 9px;
+  background: var(--series-output);
+}
+.strip.cache {
+  background: var(--track);
+}
+.strip i {
+  background: var(--series-hit);
+  border-radius: 9px;
+}
+.card-more {
+  padding: 0 var(--pad) var(--pad);
+  font-size: 0.8125rem;
+  overflow-wrap: anywhere;
+}
+.card-more dl {
+  display: grid;
+  gap: 6px;
+  padding-top: 12px;
+  border-top: 1px solid var(--rule);
+}
+.card-more dl > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  column-gap: 6px;
+}
+.card-more dt {
+  color: var(--muted);
+  min-width: 0;
+}
+.card-more dd {
+  font-weight: 550;
+  margin-left: auto;
+}
+#drivers summary {
+  padding: 12px 0 4px;
+  color: var(--accent);
+  border-radius: 0;
+}
+#drivers dl {
+  border: 0;
+}
+#drivers dt {
+  max-width: 70%;
+}
+@container (max-width:225px) {
+  .cards .card-name {
+    font-size: 0.8125rem;
+    gap: 4px;
+  }
+  .card-main {
+    gap: 0;
+  }
+  .spark {
+    width: 24%;
+    height: 26px;
+  }
+  .card-foot,
+  .card-more {
+    font-size: 0.75rem;
+  }
+}
+@container (max-width:195px) {
+  .cards .card-name .icon,
+  .spark {
+    display: none;
+  }
+  .cards summary {
+    padding: 13px;
+  }
+  .card-more {
+    padding: 0 13px 13px;
+  }
+  .card-foot {
+    margin-top: 10px;
+  }
+  .card-main {
+    min-height: 30px;
+  }
+  .card-main > b {
+    font-size: 1.4rem;
+  }
+  .delta {
+    font-size: 0.75rem;
+    gap: 2px 4px;
+  }
+  #hitDelta .long-change {
+    display: none;
+  }
+  #hitDelta .short-change {
+    display: inline;
+  }
+}
+@media (max-width: 620px) {
+  .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .cards .total-card {
+    grid-column: 1/-1;
+  }
+  .total-card .card-main > b {
+    font-size: 2rem;
+  }
+  .total-card .card-main {
+    min-height: 36px;
+    margin: 5px 0 2px;
+  }
+  .total-card .card-foot {
+    margin-top: 10px;
+  }
+  .card-name {
+    min-height: 20px;
+  }
+}
+
+@media (min-width: 621px) and (max-width: 728px) {
+  .cards summary {
+    padding: 14px;
+  }
+  .cards .card-main {
+    min-height: 34px;
+  }
+  .cards .card-foot {
+    margin-top: 11px;
+    font-size: 0.75rem;
+  }
+}
+@container (width < 9rem) {
+  .card-main > b {
+    font-size: clamp(1rem, 20cqw, 1.4rem);
+  }
+  .card-name {
+    overflow-wrap: anywhere;
+  }
+  .cards summary {
+    padding: 11px;
+  }
+  .cards .card-name {
+    font-size: 0.75rem;
+  }
+}

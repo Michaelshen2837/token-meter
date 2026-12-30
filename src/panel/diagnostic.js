@@ -29,14 +29,14 @@ export function diagnostic(container,state,events,rates,start,end){
     const limit=Math.min(state.limit,records.length);
     for(let i=list.childElementCount;i<limit;i++){
       const {event,tokens,cost}=records[i];
-      const [time,,model,input,hit,,output,reason]=event;
+      const [time,,model,input,hit,write,output,reason]=event;
       const details=document.createElement('details'),summary=document.createElement('summary');
       const stamp=document.createElement('small'),name=document.createElement('span'),usage=document.createElement('b');
       stamp.textContent=timestamp.format(time);name.textContent=model;
       usage.textContent=counts.format(tokens)+' Token · '+(cost===null?'待定价':money(cost));
       const text=document.createElement('span');text.append(stamp,name,usage);summary.append(text);
       const parts=document.createElement('p');
-      parts.textContent='命中输入 '+counts.format(hit)+' · 未命中输入 '+counts.format(input-hit)+' · 输出 '+counts.format(output)+'（其中推理 '+counts.format(reason)+'）';
+      parts.textContent='命中输入 '+counts.format(hit)+' · 未命中输入 '+counts.format(input-hit)+(write?'（其中缓存写入 '+counts.format(write)+'）':'')+' · 输出 '+counts.format(output)+'（其中推理 '+counts.format(reason)+'）';
       details.append(summary,parts);list.append(details);
     }
     more.hidden=limit>=records.length;
@@ -46,7 +46,9 @@ export function diagnostic(container,state,events,rates,start,end){
   more.onclick=()=>{
     const firstNew=list.childElementCount;
     state.limit+=20;fill(false);
-    list.children[firstNew]?.querySelector('summary').focus();
+    const item=list.children[firstNew]?.querySelector('summary');
+    item?.focus({preventScroll:true});
+    item?.scrollIntoView({block:'nearest'});
   };
   fill(true);
   return menu.dispose;

@@ -1,0 +1,120 @@
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  button,
+  summary,
+  .diagnose-toggle::before,
+  summary::after,
+  .picker-toggle::after {
+    transition:
+      background-color 0.12s,
+      color 0.12s,
+      border-color 0.12s,
+      transform 0.16s;
+  }
+  #refresh[aria-busy='true'] svg {
+    animation: spin 1s linear infinite;
+  }
+  .panel:popover-open,
+  .compact-popup:popover-open {
+    animation: appear 0.14s ease-out;
+  }
+  .bucket-tip,
+  .number-tip:popover-open {
+    animation: appear 0.09s ease-out;
+  }
+  .card-more,
+  #bucketDetail,
+  .period-view,
+  .diagnostic details[open] p,
+  .diagnostic > div {
+    animation: appear 0.18s ease-out;
+  }
+  .strip i,
+  .rank-track i,
+  .usage-track i {
+    transition: width 0.22s ease;
+  }
+  .column {
+    transition: opacity 0.12s ease;
+  }
+  .plot .column rect,
+  .plot path,
+  .plot circle {
+    transition:
+      d 0.25s ease,
+      x 0.25s ease,
+      y 0.25s ease,
+      cx 0.25s ease,
+      cy 0.25s ease,
+      height 0.25s ease,
+      width 0.25s ease,
+      fill 0.18s;
+  }
+  .spark path {
+    transition: d 0.22s ease;
+  }
+  @supports selector(details::details-content) {
+    .cards details::details-content {
+      interpolate-size: allow-keywords;
+      block-size: 0;
+      overflow: clip;
+      transition:
+        block-size 0.2s ease,
+        content-visibility 0.2s allow-discrete;
+    }
+    .cards details[open]::details-content {
+      block-size: auto;
+    }
+  }
+}
+@media (forced-colors: active) {
+  button,
+  .picker-toggle,
+  .segmented [aria-pressed='true'],
+  .rank-track,
+  .usage-track,
+  .strip {
+    border: 1px solid ButtonText;
+  }
+  button[aria-pressed='true'],
+  button[aria-checked='true'] {
+    outline: 2px solid Highlight;
+  }
+  .plot path,
+  .plot line,
+  .spark path {
+    stroke: CanvasText;
+  }
+  .plot text {
+    fill: CanvasText;
+  }
+  .plot .column rect {
+    stroke: CanvasText;
+  }
+  .plot .column rect,
+  .rank-track i,
+  .usage-track i,
+  .strip i,
+  .legend span::before,
+  #heatDays button,
+  .heat-scale i {
+    forced-color-adjust: none;
+  }
+  #heatDays button:focus-visible {
+    outline: 3px solid Highlight;
+  }
+}

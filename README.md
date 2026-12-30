@@ -1,6 +1,17 @@
-# Codex Token 用量
+# Token Analytics 2.0 · Codex Token 用量
 
-从 Codex 侧边栏打开「Token 用量」，或在对话的内容面板选择同名入口。支持全屏、自定义起止时间、按名称筛选对话，以及点击明细行查看单个对话。打开面板时读取一次本机日志，之后点击顶部刷新图标即可更新，Token 在 Codex 写入统计事件后出现。
+从 Codex 侧栏或对话的内容面板打开「Token 用量」。面板通过本机 MCP 服务工作，支持侧栏和全屏。首次打开后，点右上角刷新图标即可更新。只有 Codex 已写入用量事件的请求才会出现在统计中。
+
+## 查看一次用量变化
+
+1. 在顶部选择时间、对话和模型。三个菜单都可以搜索。同名对话附最近活动时间，仍重复时加序号。自定义结束时间包含所选分钟。
+2. 展开总 Token、估算费用或缓存命中率，查看精确数字、缓存写入、推理用量、节省估算和费用变化来源。
+3. 在「消耗趋势」切换分时或累计，选择 Token 或费用。宽屏可点「双图」并排查看两项指标。点击分时图中的某个时段即可查看贡献最大的对话和模型。
+4. 点「对比」查看同期差额、输入和输出构成、模型贡献。选择「今天」时，虚线画出昨日全天，概览和差额只比较昨日同期。关闭对比时恢复进入前的筛选和图表设置。
+5. 从对话排行、模型分布或热力格进入单项分析，用「返回原筛选」回到原范围。热力图默认跟随顶部，也可以独立选择时间。跨度超过 112 天时按日期分页。
+6. 切换对话明细和模型明细。点名称筛选全局，点行首箭头查看记录。对话记录默认最近发生在前，先显示 5 笔，每次可追加 20 笔。
+
+键盘可用方向键浏览菜单、趋势图与热力格，Enter 选择，Esc 关闭。图表支持 Home 和 End。日期选择器可定位整天，也可以直接输入本地时间。
 
 ## 数据与金额
 
@@ -10,7 +21,7 @@
 
 ## 安装
 
-需要支持本地 MCP Apps 的 Codex 桌面端，以及Node.js 24 或更高版本。在项目根目录运行：
+需要支持本地 MCP Apps 的 Codex 桌面端，以及 Node.js 24 或更高版本。发布目录已包含运行产物。在项目根目录首次安装时运行以下命令。已注册本地 marketplace 的用户只需执行第二条。
 
 ```sh
 codex plugin marketplace add ./marketplace
@@ -19,12 +30,38 @@ codex plugin add token-meter@local-usage-tools
 
 若桌面端找到入口却提示 unknown MCP server，可从项目根目录运行 `codex mcp add token-meter -- /bin/sh "$PWD/marketplace/plugins/token-meter/launch.sh"` 注册服务，再打开侧边栏入口。卸载命令为 `codex plugin remove token-meter@local-usage-tools`。
 
-## 模型、缓存与导出
+## 统计口径与导出
 
-面板可按本月、任意时间段、对话及模型组合筛选。缓存命中率按缓存读取 Token 除以总输入 Token 加权计算。导出的 CSV 每行对应一条用量事件，带 UTC 时间、对话名称、模型、分类计数和估算费用。宿主限制下载时，导出按钮下方也提供可复制的 CSV 内容。
+总量为输入加输出。缓存命中率为命中输入合计除以全部输入合计，零输入显示「—」。先按原始会话去重归档副本，再把有明确父会话的 Guardian 审核归入发起对话，保留实际时间和模型。父链缺失、冲突或循环的记录仍独立保留。
 
-聊天可调用 get_daily_usage、get_session_usage、get_model_usage 和 get_cache_rate。只统计本机 Codex 日志。项目使用 Node.js、TypeScript、MCP SDK、React 和 Recharts，发布目录已包含运行产物。修改 src 后运行 `npm ci` 和 `node build.mjs` 重新构建。
+已知零费用显示 `$0.00`，全部缺价显示「待定价」，部分缺价时只加总已定价费用。部分文件不可读或有异常行时面板会给出提示。刷新失败保留上次成功的数据和时间，可点击重试。
+
+「导出 CSV」使用顶部三个筛选器命中的全部事件，局部搜索、明细分页和临时选中的分时范围均不缩小导出范围。每行包含 UTC 时间、对话名称、模型、分类计数、总 Token 和未舍入的估算 USD。未知费用留空，免费记录为 0。宿主限制下载时展开「复制 CSV 内容」。全局范围改变或刷新成功后会清除旧文本。
+
+聊天可通过 `get_daily_usage`、`get_session_usage`、`get_model_usage` 和 `get_cache_rate` 查询。面板使用 `open_meter` 和仅向应用开放的 `read_usage`。聊天查询和面板均限于本机 Codex 日志。
 
 ## 界面热更新
 
-从 0.3.7-beta 起，面板可见时每 15 秒检查界面文件的构建标识，回到面板时也会检查。检测到新版后自动替换界面并保留现有筛选和用量快照。版本检查只检查界面文件。用量仍在初次打开和手动刷新时读取。开发时在项目根目录运行 `node build.mjs`，本机 MCP 注册使用项目的稳定 launch.sh 路径。
+面板可见时每 15 秒检查界面文件的构建标识，回到面板时也会检查。检测到新版后自动替换界面并保留现有筛选和用量快照。版本检查只检查界面文件。切换筛选、指标、排序或展开详情均使用内存中的统计数据。
+
+## 开发与验证
+
+服务使用 Node.js、TypeScript 和 MCP SDK。界面使用 React 和 SVG。修改 [src](src) 下的源文件，布局与交互要求见 [设计规范](DESIGN.md)。构建会核对面板、服务和两份插件清单中的正式版本号。
+
+```sh
+npm ci
+npm test
+npm run test:browser
+```
+
+浏览器测试通过 Playwright 启动本机 Chrome，可用 `CHROME_PATH` 指定可执行文件。测试默认构建临时副本，用固定模拟数据运行布局、交互、异常、无障碍与性能检查。截图与统计报告写到 `outputs/browser/`。要验证指定产物，可使用下面的流程。
+
+```sh
+work="$(mktemp -d)"
+cp -R marketplace/plugins/token-meter "$work/plugin"
+node build.mjs "$work/plugin"
+METER_PLUGIN="$work/plugin" node --test tests/*.mjs
+METER_PLUGIN="$work/plugin" SCALE=2 npm run test:browser -- outputs/browser
+```
+
+验证通过后，把该副本的 `dashboard.html` 和 `server.cjs` 同步至项目插件目录。核对清单和资源一致，再通过本地 marketplace 安装。最后核对 `codex plugin list --marketplace local-usage-tools --json` 返回的版本和安装目录内容，并在真实宿主中检查入口与全屏切换。

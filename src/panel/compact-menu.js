@@ -54,6 +54,7 @@ export function compactMenu(select, iconFor) {
     menu.style.top = top+'px';
   }
   function focusItem(item){
+    for(const option of items)option.tabIndex=option===item?0:-1;
     item.focus({preventScroll:true});
     revealItem(menu,item);
   }

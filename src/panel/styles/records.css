@@ -1,0 +1,345 @@
+.scroll {
+  overflow: auto;
+  max-width: 100%;
+}
+.scroll table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8125rem;
+}
+.scroll :is(td, th) {
+  text-align: right;
+  padding: 12px 8px;
+  border-bottom: 1px solid var(--rule);
+  overflow-wrap: anywhere;
+}
+.scroll :is(td, th):first-child {
+  text-align: left;
+  padding-left: 0;
+}
+.scroll :is(td, th):last-child {
+  padding-right: 0;
+}
+.scroll th {
+  font-size: 0.75rem;
+  color: var(--muted);
+  font-weight: 500;
+  white-space: nowrap;
+}
+.scroll tbody tr:last-child td {
+  border-bottom: 0;
+}
+.scroll tr:last-child td {
+  padding-bottom: 5px;
+}
+.scroll tr:hover td {
+  background: color-mix(in srgb, var(--soft) 45%, transparent);
+}
+.records-top {
+  gap: 6px;
+}
+.chat-toolbar {
+  gap: 8px;
+  margin: 15px 0 6px;
+  justify-content: start;
+}
+.chat-toolbar .search-field {
+  width: min(260px, 45%);
+}
+.chat-toolbar .legend {
+  margin-left: auto;
+}
+#tableScope {
+  margin: 9px 0;
+}
+.usage-table td:first-child {
+  width: 28%;
+  max-width: 0;
+}
+.usage-table td:last-child:not(.diagnostic) {
+  width: 16%;
+}
+.record-heading {
+  display: flex;
+  align-items: start;
+  gap: 4px;
+  font-size: 0.875rem;
+}
+.chat-name {
+  overflow-wrap: anywhere;
+  font-weight: 500;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.expanded .chat-name {
+  display: block;
+  color: var(--accent);
+}
+.record-meta {
+  display: block;
+  font-size: 0.75rem;
+  padding-left: 26px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.diagnose-toggle {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  color: var(--muted);
+}
+.diagnose-toggle:hover {
+  background: var(--wash);
+}
+.diagnose-toggle::before {
+  transform: rotate(-90deg);
+}
+.diagnose-toggle[aria-expanded='true']::before {
+  transform: rotate(0);
+}
+.usage-track {
+  height: 6px;
+  background: var(--track);
+}
+.diagnostic {
+  width: auto !important;
+  max-width: none !important;
+  font-size: 0.8125rem;
+  padding: 12px !important;
+  text-align: left !important;
+  background: var(--soft) !important;
+}
+.diagnostic details {
+  border-bottom: 1px solid var(--edge);
+}
+.diagnostic summary {
+  padding: 10px 0;
+  gap: 6px;
+}
+.diagnostic summary > span {
+  display: flex;
+  align-items: baseline;
+  gap: 6px 16px;
+  flex-wrap: wrap;
+  width: 100%;
+  min-width: 0;
+}
+.diagnostic summary b {
+  margin-left: auto;
+}
+.diagnostic p {
+  color: var(--muted);
+  padding: 2px 0 10px;
+}
+.diagnostic button:not(.compact-trigger, .compact-popup button) {
+  color: var(--accent);
+  margin: 10px 0 0 12px;
+}
+.diagnostic [role='status'] {
+  display: inline-block;
+  margin-top: 10px;
+}
+.more-rows {
+  margin-top: 14px;
+}
+.pricing {
+  font-size: 0.8125rem;
+}
+.pricing p,
+#csvScope {
+  font-size: 0.8125rem;
+  color: var(--muted);
+  margin: 10px 0;
+}
+.pricing table {
+  min-width: 490px;
+}
+.pricing td:first-child {
+  max-width: 230px;
+}
+#csvFallback {
+  flex-basis: 100%;
+  min-width: 0;
+  margin-top: 8px;
+  font-size: 0.8125rem;
+  color: var(--accent);
+  overflow-wrap: anywhere;
+}
+#csvText {
+  width: 100%;
+  color: var(--ink);
+}
+@media (min-width: 621px) and (max-width: 950px) {
+  .usage-table td:first-child {
+    width: 34%;
+  }
+  .usage-table .extra {
+    display: none;
+  }
+  .chat-toolbar .legend {
+    margin-left: 0;
+  }
+}
+@media (max-width: 620px) {
+  .chat-toolbar .legend {
+    flex-basis: 100%;
+    margin-top: 6px;
+  }
+  .usage-table td:first-child {
+    max-width: unset;
+    width: 100%;
+  }
+  .scroll:is(.comparison-table, .usage-table) :is(table, tbody) {
+    display: block;
+    width: 100%;
+  }
+  :is(.comparison-table, .usage-table) thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  :is(.comparison-table, .usage-table) tbody tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 5px 10px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  :is(.comparison-table, .usage-table) tbody tr:last-child {
+    border: 0;
+  }
+  :is(.comparison-table, .usage-table) tbody tr td {
+    padding: 0;
+    border: 0;
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    font-size: 0.8125rem;
+  }
+  :is(.comparison-table, .usage-table) tbody td:first-child {
+    font-size: 0.875rem;
+    font-weight: 550;
+  }
+  .usage-table td:first-child,
+  .usage-table td:last-child,
+  .delta-cell {
+    grid-column: 1/-1;
+  }
+  .usage-table td:last-child:not(.diagnostic) {
+    width: auto;
+  }
+  .usage-table td:nth-child(2),
+  .comparison-table td:nth-child(2) {
+    text-align: left;
+  }
+  .usage-table td:nth-child(2)::after {
+    content: ' Token';
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+  .usage-table td:nth-child(3)::before,
+  .comparison-table td[data-label]::before,
+  .usage-table .extra::before,
+  .delta-cell::before {
+    content: attr(data-label) ' ';
+    font-size: 0.75rem;
+    color: var(--muted);
+    font-weight: 400;
+  }
+  .usage-table tbody tr:has(.diagnostic) {
+    padding: 0;
+  }
+  .usage-table tbody tr .diagnostic {
+    font-weight: 400;
+  }
+  .usage-table tbody tr:not(.expanded) .extra {
+    display: none;
+  }
+  .usage-table tbody tr.expanded .extra:nth-child(4) {
+    text-align: left;
+  }
+  .usage-table tbody tr.expanded .extra:nth-child(6) {
+    grid-column: 1/-1;
+  }
+  .comparison-table td:last-child {
+    grid-area: 1/2;
+    font-weight: 600;
+  }
+  .diagnostic summary b {
+    margin: 0;
+  }
+  .diagnostic summary > span {
+    display: grid;
+    gap: 2px;
+  }
+}
+@media (max-width: 520px) {
+  .chat-toolbar .search-field {
+    width: 100%;
+  }
+  .chat-toolbar .legend {
+    flex-basis: auto;
+    margin: 0 0 0 auto;
+  }
+  .chat-toolbar {
+    gap: 10px 5px;
+  }
+  .chat-toolbar .legend {
+    column-gap: 8px;
+  }
+  .chat-toolbar .legend span {
+    gap: 4px;
+  }
+  .chat-toolbar .compact-trigger svg:first-child {
+    display: none;
+  }
+  .records-top .pill {
+    padding-inline: 8px;
+  }
+}
+@media (max-width: 359px) {
+  .records-top .pill .icon {
+    display: none;
+  }
+  .chat-toolbar .legend {
+    margin: 0;
+  }
+}
+.mobile-hit,
+.model-toggle {
+  display: none;
+}
+@media (max-width: 950px) {
+  .model-toggle {
+    display: grid;
+  }
+  .mobile-hit {
+    display: block;
+    padding-left: 26px;
+  }
+  #models .expanded .mobile-hit {
+    display: none;
+  }
+}
+@media (min-width: 621px) and (max-width: 950px) {
+  .usage-table tr.expanded .extra {
+    display: table-cell;
+  }
+  .usage-table:has(tr.expanded) thead .extra {
+    display: table-cell;
+  }
+  .usage-table:has(tr.expanded) tr .extra {
+    display: table-cell;
+  }
+  .usage-table:has(tr.expanded) .mobile-hit {
+    display: none;
+  }
+}

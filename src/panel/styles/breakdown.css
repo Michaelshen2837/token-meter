@@ -1,0 +1,225 @@
+.breakdowns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--gap);
+  align-items: start;
+}
+.leaderboard ol {
+  padding: 0;
+  margin: 9px 0 4px;
+  list-style: none;
+}
+.leaderboard li button {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1.375rem minmax(0, 1fr) fit-content(38%) 3.5rem;
+  gap: 6px 9px;
+  align-items: baseline;
+  padding: 7px 4px 6px;
+  font-size: 0.875rem;
+}
+.leaderboard li button:hover {
+  background: var(--soft);
+}
+.rank-label {
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.rank-index,
+.share,
+.rank-diff {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.share,
+.leaderboard li b {
+  text-align: right;
+}
+.leaderboard li b {
+  font-size: 0.8125rem;
+  font-weight: 550;
+  overflow-wrap: anywhere;
+}
+.rank-track {
+  grid-column: 2/-1;
+  width: 100%;
+  height: 3px;
+  background: var(--track);
+  border-radius: 4px;
+}
+.rank-track i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--series-hit);
+}
+.expense i {
+  background: var(--line);
+}
+.rank-diff {
+  grid-column: 2/-1;
+  text-align: right;
+}
+.rank-foot {
+  margin-top: 8px;
+}
+.leaderboard .warning {
+  color: var(--warning);
+}
+.leaderboard > small {
+  display: block;
+  margin: 6px 0;
+}
+.heat-info {
+  margin: 10px 0;
+}
+.heat-scale {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.heat-scale i {
+  width: 14px;
+  height: 11px;
+  border-radius: 3px;
+}
+#heatDays {
+  display: grid;
+  grid-template-columns: repeat(var(--heat-columns), minmax(0, 1fr));
+  gap: 6px;
+  --heat-columns: 14;
+}
+#heatDays.hours {
+  --heat-columns: 12;
+}
+#heatDays button {
+  min-height: 34px;
+  border-radius: 7px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+#heatDays button:hover,
+#heatDays [aria-pressed='true'] {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.heat-section [data-level='0'] {
+  background: var(--soft);
+  color: var(--muted);
+}
+.heat-section [data-level='1'] {
+  background: color-mix(in srgb, var(--series-hit) 14%, var(--card));
+  color: var(--ink);
+}
+.heat-section [data-level='2'] {
+  background: color-mix(in srgb, var(--series-hit) 28%, var(--card));
+  color: var(--ink);
+}
+.heat-section [data-level='3'] {
+  background: light-dark(#b1a9f7, #564e99);
+  color: var(--ink);
+}
+.heat-section [data-level='4'] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.number-tip,
+#heatTip {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  border: 0;
+  max-width: min(350px, calc(100vw - 14px));
+  white-space: pre-line;
+  text-align: center;
+}
+@media (max-width: 899px) {
+  .breakdowns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #heatDays {
+    --heat-columns: 7;
+  }
+}
+@media (max-width: 715px) {
+  #heatDays.hours {
+    --heat-columns: 6;
+  }
+}
+@media (max-width: 520px) {
+  .leaderboard li button {
+    gap: 6px;
+    grid-template-columns: 1.125rem minmax(0, 1fr) fit-content(38%) 3.125rem;
+    padding-inline: 0;
+  }
+  .rank-index {
+    font-size: 0.6875rem;
+  }
+  .leaderboard li b {
+    font-size: 0.8125rem;
+  }
+  #heatDays {
+    gap: 5px;
+  }
+  #heatDays button {
+    font-size: 0.6875rem;
+  }
+  .heat-section .top {
+    gap: 6px;
+  }
+  .heat-section .compact-trigger svg:first-child {
+    display: none;
+  }
+}
+
+.leaderboard {
+  container: ranking / inline-size;
+}
+@container ranking (width < 16rem) {
+  .leaderboard li button {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .rank-label,
+  .rank-track {
+    grid-column: 1/-1;
+  }
+  .rank-index {
+    display: none;
+  }
+  .leaderboard li b {
+    text-align: left;
+  }
+}
+@container dashboard (width < 18rem) {
+  #heatDays.hours {
+    --heat-columns: 3;
+  }
+  #heatDays.days {
+    --heat-columns: 4;
+  }
+}
+#heatDays .future {
+  border: 1px dashed var(--edge);
+  border-radius: 7px;
+  min-height: 34px;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  font-size: 0.6875rem;
+  overflow-wrap: anywhere;
+}
+#heatDays button[data-incomplete='true'] {
+  color: var(--warning);
+  border: 1px dashed var(--warning);
+  background: var(--warning-bg);
+}
+.heat-scale {
+  cursor: help;
+  border-radius: 4px;
+}
+.heat-pagination {
+  margin-top: 12px;
+}

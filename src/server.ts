@@ -13,7 +13,7 @@ const icons = [
   const data = readFileSync(join(__dirname, 'assets', file)).toString('base64');
   return {src: 'data:' + mimeType + ';base64,' + data, mimeType, sizes: ['128x128'], theme};
 });
-const server=new Server({name:'token-meter',icons,version:'1.1.0'},{capabilities:{resources:{},tools:{}}});
+const server=new Server({name:'token-meter',icons,version:'2.0.0'},{capabilities:{resources:{},tools:{}}});
 // Keep the panel current even when Codex keeps this MCP process alive across builds.
 const panelPath=join(__dirname,'dashboard.html');
 let panel:{stamp:string,revision:string,html:string};
@@ -54,7 +54,7 @@ server.setRequestHandler(CallToolRequestSchema,async({params:{name,arguments:a={
     const {revision,html}=currentPanel();
     return {content:[],_meta:{revision,...(a.build===revision?{}:{html})}};
   }
-  const {usage,revision}=snapshot();
+  const {usage,revision}=snapshot({refresh:name==='read_usage'});
   if(name==='read_usage'){
     return {content:[],_meta:{revision,...(a.revision===revision?{}:{usage})}};
   }

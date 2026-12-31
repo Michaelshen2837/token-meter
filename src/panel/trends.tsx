@@ -132,6 +132,7 @@ export function Trends({data, prev, period, usage, state, set, slot, onSelect, s
                 </div>
               )}
               <Plot
+                rates={usage.rates}
                 {...common}
                 mode={mode}
                 selected={mode === 'bars' ? slot : null}

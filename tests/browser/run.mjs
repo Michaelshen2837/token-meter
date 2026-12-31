@@ -15,6 +15,7 @@ try {
   }
   for (const suite of [
     'capture',
+    'quota',
     'layout',
     'interactions',
     'edge-cases',

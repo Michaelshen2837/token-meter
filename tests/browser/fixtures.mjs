@@ -75,7 +75,7 @@ export function sample() {
       }
     }
   }
-  return {threads, rates, events};
+  return {threads, rates, events, limits:{300:{stamp:now, used:100, reset:now+57*60000},10080:{stamp:now, used:77, reset:now+143*3600000}}};
 }
 export function extreme() {
   const data = sample();

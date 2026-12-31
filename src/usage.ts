@@ -1,4 +1,4 @@
-import {Log,type Row} from './session-log';
+import {Log,type Row,type Limits} from './session-log';
 import {autoReviewRates,estimateCost} from './pricing.js';
 import * as fs from 'node:fs';
 import {join} from 'node:path';
@@ -84,8 +84,13 @@ export function snapshot({refresh=false}={}){
   const created:Record<string,number>={};
   const names=titles(activity,created);
   const parents=new Map<string,string>();
+  const limits:Limits={};
   for(const [path,log] of cache){
     if(!seen.has(path)){cache.delete(path);continue}
+    for(const minutes of [300,10080]){
+      const limit=log.limits[minutes];
+      if(limit&&limit.stamp>(limits[minutes]?.stamp??0))limits[minutes]=limit;
+    }
     skipped+=log.skipped;
     if(!log.thread)continue;
     if(log.createdAt)created[log.thread]=log.createdAt;
@@ -122,7 +127,7 @@ export function snapshot({refresh=false}={}){
     if(owner)attributed[1]=owner;
     return Array(n).fill(attributed);
   }).sort((a,b)=>a[0]-b[0]);
-  const usage={threads,activity,created,events,rates,skipped,unreadable,unreadableFolders,denied};
+  const usage={threads,activity,created,events,rates,limits,skipped,unreadable,unreadableFolders,denied};
   checked=Date.now();
   previous={usage,revision:createHash('sha256').update(JSON.stringify(usage)).digest('hex')};
   return previous;

@@ -49,7 +49,7 @@ async function test(name, width, theme, options, run) {
         .split('\n')
         .filter((l) => l.includes('.mjs:'))
         .slice(-3),
-      errors
+      errors,
     );
     await capture('failed').catch(() => {});
     failures++;
@@ -70,21 +70,21 @@ async function overview({page, p, el, click, read, press, active, capture, pick,
     await el('#rows .chat-name')
       .allInnerTexts()
       .then((list) => new Set(list).size),
-    3
+    3,
   );
   const bars = await el('#bars .column').evaluateAll((cols) => cols.map((c) => Number(c.dataset.tokens)));
   assert.equal(
     bars.reduce((s, n) => s + n),
-    expected.tokens
+    expected.tokens,
   );
   assert.equal(bars.indexOf(Math.max(...bars)), expected.peakHour);
   assert.equal(Math.max(...bars), expected.peak);
   const heat = await el('#heatDays button').evaluateAll((b) =>
-    b.map((el) => Number(el.ariaLabel.split('\n')[1].split(' ')[0].replaceAll(',', '')))
+    b.map((el) => Number(el.ariaLabel.split('\n')[1].split(' ')[0].replaceAll(',', ''))),
   );
   assert.equal(
     heat.reduce((s, v) => s + v),
-    expected.tokens
+    expected.tokens,
   );
   const height = await el('.total-card').evaluate((e) => e.offsetHeight);
   await click('.cost-card>details>summary');
@@ -94,6 +94,16 @@ async function overview({page, p, el, click, read, press, active, capture, pick,
   await click('.cost-card>details>summary');
   await click('#compareToggle');
   await el('.current').waitFor();
+  const samples = async (selector) => (await el(selector).first().getAttribute('d')).split('C').length - 1;
+  assert.equal(await samples('.current path'), 75);
+  assert.equal(await samples('.previous path'), 96);
+  assert.equal(await samples('.total-card .spark path'), 74);
+  await el('#bars').focus();
+  await press('Home');
+  for (let i = 0; i < 8; i++) await press('ArrowRight');
+  assert.match(await read('.bucket-tip'), /08:00 – 09:00/);
+  assert.match(await read('.bucket-tip'), /750,000 Token/);
+  await press('Escape');
   assert.equal(+(await el('.current').getAttribute('data-end')), now);
   assert.equal(+(await el('.previous').getAttribute('data-end')), +new Date(2026, 11, 29));
   assert.match(await read('.period-pair'), /800,000 Token/);
@@ -106,6 +116,11 @@ async function overview({page, p, el, click, read, press, active, capture, pick,
   await menu('compareMetric', '跟随趋势');
   await click('#mode-line');
   await el('#line .current').waitFor();
+  assert.equal(await samples('#line .current path'), 75);
+  await el('#line').focus();
+  await press('Home');
+  assert.match(await read('.bucket-tip'), /截至 12\/29 01:00/);
+  await press('Escape');
   await menu('metric', '费用 USD');
   assert.match(await read('.comparison-table'), /待定价/);
   await el('#line').focus();
@@ -237,7 +252,7 @@ async function navigation({page, p, el, click, read, press, active, capture, pic
 async function recovery({page, p, el, click, read, press, active, capture, pick, menu}) {
   const calls = await page.evaluate(() => mock.calls);
   assert.equal(calls[0].method, 'ui/initialize');
-  assert.equal(calls[0].params.appInfo.version, '2.0.0');
+  assert.equal(calls[0].params.appInfo.version, '2.1.14');
   assert.equal(calls[1].method, 'ui/notifications/initialized');
   assert.equal(calls[2].params.name, 'read_usage');
   await pick('range', '近 7 天');
@@ -271,16 +286,14 @@ async function recovery({page, p, el, click, read, press, active, capture, pick,
   await click('#full');
   await el('#full').waitFor({state: 'hidden'});
   await page.evaluate(() =>
-    document
-      .querySelector('iframe')
-      .contentWindow.postMessage(
-        {
-          jsonrpc: '2.0',
-          method: 'ui/notifications/host-context-changed',
-          params: {displayMode: 'inline', theme: 'dark'},
-        },
-        '*'
-      )
+    document.querySelector('iframe').contentWindow.postMessage(
+      {
+        jsonrpc: '2.0',
+        method: 'ui/notifications/host-context-changed',
+        params: {displayMode: 'inline', theme: 'dark'},
+      },
+      '*',
+    ),
   );
   await el('#full').waitFor();
   assert.equal(await el('html').getAttribute('data-theme'), 'dark');

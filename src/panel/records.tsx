@@ -5,7 +5,7 @@ import {chatSort, deltaSort} from './breakdown.tsx';
 import {series} from './visuals.js';
 import {diagnostic} from './diagnostic.js';
 import {compactRange} from './timeline.js';
-import {fmt, amount, groupHit, percentage, ranked, signed} from './presentation.js';
+import {comparePriceModels, fmt, amount, groupHit, percentage, ranked, signed} from './presentation.js';
 import {exportRecords} from './aggregate.js';
 
 const clock = new Intl.DateTimeFormat('zh-CN', {
@@ -321,9 +321,9 @@ export function Pricing({usage, history}) {
             </tr>
           </thead>
           <tbody id="prices">
-            {Array.from(history.latest)
-              .sort((a, b) => b[1] - a[1])
-              .map(([m]) => (
+            {Array.from(history.latest.keys())
+              .sort(comparePriceModels)
+              .map((m) => (
                 <tr key={m}>
                   <td>{m}</td>
                   {(usage.rates[m] || ['待定价', '—', '—', '—']).map((n, i) => (

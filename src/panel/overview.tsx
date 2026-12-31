@@ -1,41 +1,27 @@
-import {useMemo} from 'react';
+import {smoothPath, curveRows} from './curve.js';
+import {memo, useMemo} from 'react';
 import {Icon} from './controls.tsx';
-import {
-  bucketTotal,
-  fmt,
-  compact,
-  hitRate,
-  change,
-  money,
-  percentage,
-  signed,
-  total,
-  unpriced,
-} from './presentation.js';
+import {fmt, compact, hitRate, change, money, percentage, signed, total, unpriced} from './presentation.js';
 import {contributors} from './insights.js';
 import {compactRange} from './timeline.js';
 
-function Sparkline({data, expense = false}) {
-  const times = data.timeline?.edges;
-  if (!times) return null;
-  const values = data.buckets
-    .filter((_, i) => times[i] < data.end)
-    .map((b) => {
-      const n = bucketTotal(b);
-      return expense ? (unpriced(n, b.missing) ? null : b.cost) : n;
-    });
+const Sparkline = memo(function Sparkline({data, rates, expense = false}) {
+  const rows = curveRows(data, expense ? 'cost' : 'n', rates);
+  const values = rows.map((r) => r.value);
   if (values.filter((n) => n > 0).length < 2 || values.length < 3) return null;
-  const high = Math.max(...values),
+  const high = values.reduce((a, b) => Math.max(a, b ?? 0), 0),
     parts = [];
   values.forEach((n, i) => {
     if (n == null) return;
     if (!i || values[i - 1] == null) parts.push([]);
-    parts.at(-1).push([2 + (96 * i) / (values.length - 1), 33 - (29 * n) / high]);
+    parts
+      .at(-1)
+      .push([2 + (96 * (rows[i].start - data.start)) / (rows.at(-1).start - data.start), 33 - (29 * n) / high]);
   });
   return (
     <svg className="spark" viewBox="0 0 100 36" aria-hidden="true" preserveAspectRatio="none">
       {parts.map((part, i) => {
-        const d = 'M' + part.map((p) => p.join(' ')).join('L');
+        const d = smoothPath(part);
         return (
           <g key={i}>
             <path d={d + 'V35H' + part[0][0] + 'Z'} opacity=".09" fill="currentColor" />
@@ -53,7 +39,7 @@ function Sparkline({data, expense = false}) {
       })}
     </svg>
   );
-}
+});
 function Breakdown({rows}) {
   return (
     <dl>
@@ -69,7 +55,7 @@ function Breakdown({rows}) {
 function Drivers({data, prev, threads}) {
   const result = useMemo(
     () => contributors(data.groups, new Map(Array.from(prev.groups, ([k, g]) => [k, g.cost]))),
-    [data, prev]
+    [data, prev],
   );
   const {up, down, rest} = result;
   const rows = [...up, ...down].map(({key, delta}) => [threads[key], signed(delta, money)]);
@@ -128,14 +114,14 @@ function Card({id, name, icon, value, exact, delta, spark, foot, children}) {
     </article>
   );
 }
-function Strip({width, cache = false}) {
+function Strip({width, cache = false, tip}) {
   return (
-    <span className={'strip' + (cache ? ' cache' : '')} aria-hidden="true">
+    <span data-tip={tip} className={'strip' + (cache ? ' cache' : '')} aria-hidden="true">
       <i style={{width: width + '%'}} />
     </span>
   );
 }
-export function Overview({data, prev, baseline, threads}) {
+export function Overview({data, rates, prev, baseline, threads}) {
   const {input, cache, output, written, reason, unknown, cost, savings, breakdown} = data;
   const n = total(data),
     valid = data.matches.length > 0;
@@ -146,6 +132,14 @@ export function Overview({data, prev, baseline, threads}) {
   const saving = full ? '待定价' : money(savings);
   const parts = full ? [] : breakdown.map((v, i) => [['普通输入', '缓存读取', '缓存写入', '输出'][i], money(v)]);
   if (unknown) parts.push(['未定价', fmt(unknown) + ' Token']);
+  const inputCost = breakdown[0] + breakdown[1] + breakdown[2];
+  const outputCost = breakdown[3];
+  const costSum = inputCost + outputCost;
+  const costSplit = valid && !full && costSum > 0
+    ? [inputCost, outputCost].map((v, i) =>
+        (i ? '输出 ' : '输入 ') + money(v) + '（' + percentage(100 * v / costSum) + '）'
+      ).join(' · ') + (partial ? ' · 仅已定价' : '')
+    : null;
   const common = {prev, baseline};
   return (
     <div className="cards">
@@ -155,7 +149,7 @@ export function Overview({data, prev, baseline, threads}) {
         icon="tokens"
         value={valid ? compact(n) : '—'}
         exact={valid ? fmt(n) + ' Token' : '无记录'}
-        spark={<Sparkline data={data} />}
+        spark={<Sparkline rates={rates} data={data} />}
         delta={<Delta {...common} id="tokenDelta" value={valid ? n : null} previous={prev && total(prev)} />}
         foot={
           valid && (
@@ -196,7 +190,7 @@ export function Overview({data, prev, baseline, threads}) {
         icon="cost"
         value={!valid ? '—' : full ? '待定价' : money(cost)}
         exact={valid ? (full ? '待定价' : money(cost) + (partial ? ' · 仅已定价' : '')) : '无记录'}
-        spark={<Sparkline data={data} expense />}
+        spark={<Sparkline rates={rates} data={data} expense />}
         delta={
           <Delta
             {...common}
@@ -207,20 +201,29 @@ export function Overview({data, prev, baseline, threads}) {
           />
         }
         foot={
-          valid &&
-          (unknown || prev?.unknown ? (
-            <span className="warning">
-              {full
-                ? compact(unknown) + ' Token 未定价'
-                : partial
-                  ? '仅已定价 · ' + compact(unknown) + ' 待定价'
-                  : '上期含未定价'}
-            </span>
-          ) : (
-            <span id="saving">
-              预计节省 <b>{saving}</b>
-            </span>
-          ))
+          valid && (
+            <>
+              {costSplit && (
+                <>
+                  <Strip width={100 * inputCost / costSum} tip={costSplit} />
+                  <span className="sr-only">{costSplit}</span>
+                </>
+              )}
+              {unknown || prev?.unknown ? (
+                <span className="warning">
+                  {full
+                    ? compact(unknown) + ' Token 未定价'
+                    : partial
+                      ? '仅已定价 · ' + compact(unknown) + ' 待定价'
+                      : '上期含未定价'}
+                </span>
+              ) : (
+                <span id="saving">
+                  预计节省 <b>{saving}</b>
+                </span>
+              )}
+            </>
+          )
         }
       >
         {valid ? (

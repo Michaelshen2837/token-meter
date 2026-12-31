@@ -1,7 +1,8 @@
+import {Quota} from "./quota.tsx";
 import {useMemo, useState, useLayoutEffect, useRef} from 'react';
 import {createRoot} from 'react-dom/client';
 import {autoReviewRates} from '../pricing.js';
-import {threadLabels, coverageMessage} from './presentation.js';
+import {comparePriceModels, threadLabels, coverageMessage} from './presentation.js';
 import {comparisonWindow} from './comparison.js';
 import {aggregate} from './aggregate.js';
 import {wholeDay, timeRange} from './ranges.js';
@@ -32,7 +33,7 @@ function indexUsage(raw) {
   const modelOptions = [
     ['', '全部模型'],
     ...Array.from(history.latest.keys())
-      .sort()
+      .sort(comparePriceModels)
       .map((k) => [k, k]),
   ];
   return {usage, history, chatOptions, modelOptions};
@@ -301,8 +302,9 @@ function Dashboard({raw, now, controls, save, generation}) {
       )}
       <div id="analysis">
         {(data.matches.length > 0 || (prev?.matches.length > 0 && compare)) && (
-          <Overview data={data} prev={prev} baseline={period?.label} threads={usage.threads} />
+          <Overview rates={usage.rates} data={data} prev={prev} baseline={period?.label} threads={usage.threads} />
         )}
+        <Quota limits={raw.limits} />
         {(!data.valid ? range !== 'custom' : !data.matches.length) && (
           <div id="empty" className="surface empty" role="status">
             {warning ? '日志不完整，当前范围没有可用记录。' : '所选范围内没有用量记录'}

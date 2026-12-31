@@ -79,12 +79,22 @@ test('isolated stdio MCP verifies manifests, handshake, resources and usage with
   const json = (path) => JSON.parse(readFileSync(join(root, path), 'utf8'));
   const current = json('plugin.json'),
     compat = json('.codex-plugin/plugin.json');
-  assert.equal(current.version, '2.0.0');
+  assert.equal(current.version, '2.1.14');
   assert.equal(current.version, compat.version);
   assert.deepEqual(current.extensions['com.openai'].interface, compat.interface);
   const home = join(work, 'home');
   mkdirSync(home);
   fixture(home);
+  const limit = (used,minutes)=>({used_percent:used,window_minutes:minutes,resets_at:1799000000});
+  const sample = (timestamp,limit_id,primary,secondary)=>JSON.stringify({
+    timestamp,type:'event_msg',payload:{type:'token_count',info:null,rate_limits:{limit_id,primary,secondary}}
+  });
+  writeFileSync(join(home,'sessions','limits.jsonl'),[
+    sample(time,'codex',limit(100,300),limit(77,10080)),
+    sample('2026-12-29T09:00:00','codex',limit(15,300)),
+    sample('2026-12-29T12:00:00','premium',limit(1,300)),
+    sample('2026-12-29T13:00:00','codex',limit(120,300))
+  ].join('\n')+'\n');
   const client = new Client({name: 'meter-integration', version: '1.0.0'});
   const transport = new StdioClientTransport({
     command: '/bin/sh',
@@ -115,6 +125,8 @@ test('isolated stdio MCP verifies manifests, handshake, resources and usage with
   const call = (name, args = {}) => client.callTool({name, arguments: args});
   assert.match((await call('open_meter')).content[0].text, /已就绪/);
   const {usage, revision} = (await call('read_usage'))._meta;
+  assert.deepEqual(usage.limits[300],{stamp:Date.parse(time),used:100,reset:1799000000000});
+  assert.equal(usage.limits[10080].used,77);
   assert.equal((await call('read_usage', {revision}))._meta.usage, undefined);
   const reviews = usage.events.filter((e) => e[1] === 'p' && e[2] === 'codex-auto-review');
   assert.equal(reviews.length, 3);

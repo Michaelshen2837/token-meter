@@ -37,7 +37,7 @@ test('known totals: hourly peak, full previous day, same-time deltas, shares and
   assert.equal(peak.indexOf(expected.peak), expected.peakHour);
   assert.equal(
     peak.reduce((a, b) => a + b),
-    expected.tokens
+    expected.tokens,
   );
   for (const key of ['groups', 'models']) {
     const list = ranked(current[key], 'n', previous[key]);
@@ -45,7 +45,7 @@ test('known totals: hourly peak, full previous day, same-time deltas, shares and
     assert.equal(percentage((100 * list[0].n) / total(current)), expected.share);
     assert.equal(
       list.reduce((s, row) => s + row.n, 0),
-      expected.tokens
+      expected.tokens,
     );
     assert.equal(ranked(current[key], 'cost').at(-1).missing, expected.unknown);
   }
@@ -54,7 +54,7 @@ test('known totals: hourly peak, full previous day, same-time deltas, shares and
   const csv = exportRecords(current.matches, data);
   assert.equal(
     csv.reduce((n, row) => n + row[8], 0),
-    expected.tokens
+    expected.tokens,
   );
   assert.equal(csv.at(-1)[9], '');
   assert.equal(csv[1][9], 0);
@@ -130,4 +130,40 @@ test('long heatmaps page by calendar days with no gaps, dropped partial hours or
   assert.equal(stop, start);
   assert.equal(cells, 10);
   assert.deepEqual(heatWindow(start, start + 1, 100), {start, end: start + 1, pages: 1, page: 0});
+});
+
+import {smoothPath, curveRows} from '../src/panel/curve.js';
+test('cubic paths interpolate samples without overshoot on peaks, flats or short final intervals', () => {
+  const points = [
+    [0, 0],
+    [1, 3],
+    [2, 3],
+    [3, 10],
+    [4, 0],
+    [4.0001, 9],
+    [4.01, 12],
+  ];
+  const segments = smoothPath(points).split('C').slice(1);
+  assert.equal(segments.length, points.length - 1);
+  for (const [i, segment] of segments.entries()) {
+    const [, a, , b, x, y] = segment.split(',').map(Number);
+    assert.deepEqual([x, y], points[i + 1]);
+    const values = [points[i][1], a, b, y];
+    assert.deepEqual(
+      values,
+      [...values].sort((a, b) => (y >= points[i][1] ? a - b : b - a)),
+    );
+  }
+  assert.equal(smoothPath([[2, 3]]), 'M2,3');
+});
+test('fifteen minute samples count actual events and reconcile both cumulative endpoints', () => {
+  const usage = known(),
+    r = aggregate(usage, 'today', ...timeRange('today', now), '', '');
+  const rows = curveRows(r, 'n', usage.rates, true);
+  assert.equal(rows[32].value, 650000);
+  assert.equal(rows[34].value, 650000);
+  assert.equal(rows[35].value, 750000);
+  assert.equal(rows.at(-1).end, now);
+  assert.equal(rows.at(-1).value, total(r));
+  assert.equal(curveRows(r, 'cost', usage.rates, true).at(-1).value, r.cost);
 });

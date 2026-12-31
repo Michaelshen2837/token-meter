@@ -13,7 +13,6 @@ body {
   margin: auto;
   max-width: 1720px;
   padding: 0 clamp(12px, 3vw, 40px) max(32px, env(safe-area-inset-bottom));
-  padding-top: calc(env(safe-area-inset-top, 0px) + 28px + clamp(12px, 2vw, 28px));
   font:
     0.875rem/1.5 Inter,
     -apple-system,
@@ -23,6 +22,10 @@ body {
     sans-serif;
   font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
+}
+/* Keep header clearance inside the panel even if the host resets body padding. */
+#app {
+  padding-top: calc(env(safe-area-inset-top, 0px) + 20px);
 }
 main {
   container: dashboard / inline-size;

@@ -114,3 +114,16 @@ export function ranked(groups, mode, previous = new Map(), activity = {}) {
     );
   });
 }
+
+const modelFamilies = ['astra', 'sol', 'terra', 'luna'];
+function priceRank(model) {
+  const match = /^gpt-(\d+)(?:\.(\d+))?(?:-([^-]+))?/i.exec(model);
+  if (!match) return [model === 'codex-auto-review' ? -2 : -1, 0, 0];
+  const family = modelFamilies.indexOf(match[3]?.toLowerCase());
+  return [Number(match[1]), Number(match[2] || 0), family < 0 ? modelFamilies.length : family];
+}
+
+export function comparePriceModels(a, b) {
+  const x = priceRank(a), y = priceRank(b);
+  return y[0] - x[0] || y[1] - x[1] || x[2] - y[2] || a.localeCompare(b, 'en', {numeric: true});
+}

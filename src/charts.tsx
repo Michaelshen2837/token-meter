@@ -1,5 +1,6 @@
 import {useId, useLayoutEffect, useMemo, useRef, useState} from 'react';
 import {series} from './panel/visuals.js';
+import {smoothPath, curveRows} from './panel/curve.js';
 import {clock, compactRange, date} from './panel/timeline.js';
 import {unpriced, fmt, money, amount, total} from './panel/presentation.js';
 import {intervals, plotTicks, timeTicks, tickLabel} from './panel/plot.js';
@@ -94,7 +95,7 @@ function Curve({rows, cumulative, color, x, y, base, previous = false, gradient}
   return (
     <g className={previous ? 'previous' : 'current'} data-end={rows.at(-1)?.end}>
       {parts.map((points, index) => {
-        const line = 'M' + points.map((p) => p.join(',')).join('L');
+        const line = smoothPath(points);
         const [end, height] = points.at(-1);
         return (
           <g key={index}>
@@ -211,7 +212,7 @@ function Columns({rows, expense, x, y, step, selected, focus, uid}) {
   });
 }
 
-export function Plot({data, previous, mode, metric, selected, onSelect, period, invalid = false}) {
+export function Plot({data, previous, rates, mode, metric, selected, onSelect, period, invalid = false}) {
   const uid = useId(),
     ref = useRef(null);
   const [width, setWidth] = useState(0),
@@ -221,16 +222,28 @@ export function Plot({data, previous, mode, metric, selected, onSelect, period, 
     expense = metric === 'cost',
     compare = !!previous;
   const color = expense ? 'var(--line)' : 'var(--accent)';
+  const bars = !cumulative && !compare;
   const rows = useMemo(() => intervals(data, metric, cumulative), [data, metric, cumulative]);
   const prior = useMemo(() => intervals(previous, metric, cumulative), [previous, metric, cumulative]);
-  const bars = !cumulative && !compare;
+  const seriesRows = useMemo(
+    () => (bars ? rows : curveRows(data, metric, rates, cumulative)),
+    [bars, rows, data, metric, rates, cumulative],
+  );
+  const seriesPrior = useMemo(
+    () => curveRows(previous, metric, rates, cumulative),
+    [previous, metric, rates, cumulative],
+  );
   const empty = !data.matches.length && !previous?.matches.length;
   const unavailable =
     expense &&
     (!total(data) || unpriced(total(data), data.unknown)) &&
     (!previous || !total(previous) || unpriced(total(previous), previous.unknown));
   const count = compare ? Math.max(rows.length, prior.length) : data.buckets.length;
-  const max = Math.max(0, ...rows.map((r) => r.value), ...prior.map((r) => r.value));
+  const max = useMemo(
+    () =>
+      [seriesRows, seriesPrior].reduce((peak, list) => list.reduce((n, r) => Math.max(n, r.value ?? 0), peak), 0),
+    [seriesRows, seriesPrior],
+  );
   const ticks = plotTicks(max, expense),
     peak = ticks.at(-1);
   const left = Math.max(34, ...ticks.map((t) => tickLabel(t, expense).length * 7.2 * scale + 9));
@@ -327,6 +340,9 @@ export function Plot({data, previous, mode, metric, selected, onSelect, period, 
             )}
           </div>
         )}
+        {!bars && !timeline.daily && timeline.edges[1] - timeline.edges[0] === 3600000 && (
+          <small>15 分钟采样 · 按小时查看</small>
+        )}
         {expense && (data.unknown > 0 || previous?.unknown > 0) && (
           <small className="warning">仅已定价 · 缺价时段留空</small>
         )}
@@ -405,7 +421,7 @@ export function Plot({data, previous, mode, metric, selected, onSelect, period, 
               <>
                 {compare && (
                   <Curve
-                    rows={prior}
+                    rows={seriesPrior}
                     previous
                     cumulative={cumulative}
                     x={x}
@@ -414,11 +430,14 @@ export function Plot({data, previous, mode, metric, selected, onSelect, period, 
                     base={base}
                   />
                 )}
-                <Curve {...{rows, cumulative, x, y, color, base}} gradient={compare ? null : uid} />
+                <Curve rows={seriesRows} {...{cumulative, x, y, color, base}} gradient={compare ? null : uid} />
               </>
             )}
             {focus != null && (
               <g pointerEvents="none">
+                {!bars && !cumulative && (
+                  <rect x={x(focus)} y={top} width={step} height={base - top} fill="var(--accent)" opacity=".09" />
+                )}
                 <line
                   x1={focusPosition}
                   x2={focusPosition}
@@ -427,7 +446,7 @@ export function Plot({data, previous, mode, metric, selected, onSelect, period, 
                   stroke="var(--muted)"
                   strokeDasharray="3 3"
                 />
-                {!bars &&
+                {cumulative &&
                   [rows, prior].map((list, i) => {
                     const r = list[focus];
                     if (r?.value == null) return null;

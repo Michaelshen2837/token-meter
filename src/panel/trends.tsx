@@ -78,12 +78,25 @@ export function Trends({data, prev, period, usage, state, set, slot, onSelect, s
   const common = {data, previous, onSelect, period, invalid: !data.valid};
   const modes = split ? ['bars', 'line'] : [chartMode];
   const activeMetric = split && chartMode === 'line' ? trendMetric : metric;
-  if (!data.matches.length && !previous?.matches.length) return null;
+  const hasPlot = data.matches.length > 0 || previous?.matches.length > 0;
   return (
     <section className="trends">
       <div className="top trend-header">
-        <h2>消耗趋势</h2>
-        <div className="inline">
+        <div className="inline trend-title">
+          <h2>消耗趋势</h2>
+          <button
+            className="pill"
+            id="compareToggle"
+            aria-expanded={compare}
+            aria-controls="analysis"
+            data-tip={compare ? '关闭对比，恢复进入前的筛选和图表' : '查看同期变化'}
+            onClick={() => set({compare: !compare})}
+          >
+            <Icon name="compare" />
+            对比
+          </button>
+        </div>
+        {hasPlot && <div className="inline">
           {canSplit && (
             <button
               className="pill split-toggle"
@@ -108,14 +121,14 @@ export function Trends({data, prev, period, usage, state, set, slot, onSelect, s
               <Menu id="metric" name="趋势指标" value={metric} onChange={(metric) => set({metric})} />
             </>
           )}
-        </div>
+        </div>}
       </div>
       {compare && !period && (
         <p className="notice" id="comparison">
           {range === 'all' ? '请选择有限的时间范围以开始对比。' : '当前范围无法对比，请检查起止时间。'}
         </p>
       )}
-      <div className={'plots' + (split ? ' dual' : '')}>
+      {hasPlot && <div className={'plots' + (split ? ' dual' : '')}>
         {modes.map((mode) => {
           const second = split && mode === 'line';
           return (
@@ -141,9 +154,9 @@ export function Trends({data, prev, period, usage, state, set, slot, onSelect, s
             </div>
           );
         })}
-      </div>
-      {slot != null && <Bucket {...{data, slot, metric, onSelect, show}} threads={usage.threads} />}
-      {compare && period && (
+      </div>}
+      {hasPlot && slot != null && <Bucket {...{data, slot, metric, onSelect, show}} threads={usage.threads} />}
+      {hasPlot && compare && period && (
         <PeriodView {...{data, prev, period}} metric={activeMetric} selection={state.compareMetric} set={set} />
       )}
     </section>

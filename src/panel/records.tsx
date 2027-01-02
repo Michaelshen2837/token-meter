@@ -1,7 +1,7 @@
 import {useLayoutEffect, useMemo, useRef, useState, Fragment} from 'react';
 import {Legend} from '../charts.tsx';
 import {Icon, Menu, sortIcon, localDate} from './controls.tsx';
-import {chatSort, deltaSort} from './breakdown.tsx';
+import {chatSort} from './breakdown.tsx';
 import {series} from './visuals.js';
 import {diagnostic} from './diagnostic.js';
 import {compactRange} from './timeline.js';
@@ -115,7 +115,7 @@ export function Records({data, prev, usage, state, set, choose, scoped, clear, s
   const prior = chats ? prev?.groups : prev?.models;
   const showDelta = state.compare && !!prev && !local;
   const modes = chats ? [chatSort[2], chatSort[0], chatSort[1]] : modelSort;
-  if (showDelta && chats) modes.push(deltaSort);
+  if (showDelta && chats) modes.push(['delta', '增量最大']);
   const rank = chats ? state.rank : state.modelRank;
   const mode = modes.some(([v]) => v === rank) ? rank : 'n';
   const rows = useMemo(() => {

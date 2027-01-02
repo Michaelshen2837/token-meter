@@ -313,7 +313,7 @@ function Dashboard({raw, now, controls, save, generation}) {
             </button>
           </div>
         )}
-        {(data.matches.length > 0 || (compare && period && (range === 'today' || prev.matches.length > 0))) && (
+        {(data.valid || compare) && (
           <Trends {...shared} period={period} slot={activeSlot} onSelect={onSelect} show={showBucket} />
         )}
       </div>

@@ -1,14 +1,13 @@
 .filters {
   display: grid;
-  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.3fr) minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.3fr) minmax(0, 1fr);
   gap: 10px;
   margin-bottom: 4px;
 }
 .picker {
   min-width: 0;
 }
-.picker-toggle,
-#compareToggle {
+.picker-toggle {
   display: flex;
   align-items: center;
   gap: 11px;
@@ -54,11 +53,6 @@
 #compareToggle[aria-expanded='true'],
 .compact-trigger[aria-expanded='true'] {
   background: var(--wash);
-}
-#compareToggle {
-  gap: 7px;
-  justify-content: center;
-  padding: 0 20px;
 }
 .panel,
 .compact-popup {
@@ -266,8 +260,7 @@
   box-shadow: 0 1px 3px #15152815;
 }
 @media (max-width: 840px) {
-  .picker-toggle,
-  #compareToggle {
+  .picker-toggle {
     padding-inline: 10px;
     gap: 6px;
   }
@@ -278,11 +271,10 @@
 @media (max-width: 620px) {
   .filters {
     gap: 5px;
-    grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     margin-bottom: 0;
   }
-  .picker-toggle,
-  #compareToggle {
+  .picker-toggle {
     border-radius: 10px;
     font-size: 0.8125rem;
   }
@@ -311,8 +303,7 @@
   }
 }
 @media (max-width: 359px) {
-  .picker-toggle,
-  #compareToggle {
+  .picker-toggle {
     padding-inline: 5px;
     font-size: 0.75rem;
   }

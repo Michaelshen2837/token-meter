@@ -1,6 +1,6 @@
 import {useId, useLayoutEffect, useMemo, useRef, useState} from 'react';
 import {series} from './panel/visuals.js';
-import {smoothPath, curveRows} from './panel/curve.js';
+import {smoothPath, curveRows, curveStep} from './panel/curve.js';
 import {clock, compactRange, date} from './panel/timeline.js';
 import {unpriced, fmt, money, amount, total} from './panel/presentation.js';
 import {intervals, plotTicks, timeTicks, tickLabel} from './panel/plot.js';
@@ -225,13 +225,14 @@ export function Plot({data, previous, rates, mode, metric, selected, onSelect, p
   const bars = !cumulative && !compare;
   const rows = useMemo(() => intervals(data, metric, cumulative), [data, metric, cumulative]);
   const prior = useMemo(() => intervals(previous, metric, cumulative), [previous, metric, cumulative]);
+  const sampleStep = Math.max(curveStep(data), previous ? curveStep(previous) : 0);
   const seriesRows = useMemo(
-    () => (bars ? rows : curveRows(data, metric, rates, cumulative)),
-    [bars, rows, data, metric, rates, cumulative],
+    () => (bars ? rows : curveRows(data, metric, rates, cumulative, sampleStep)),
+    [bars, rows, data, metric, rates, cumulative, sampleStep],
   );
   const seriesPrior = useMemo(
-    () => curveRows(previous, metric, rates, cumulative),
-    [previous, metric, rates, cumulative],
+    () => curveRows(previous, metric, rates, cumulative, sampleStep),
+    [previous, metric, rates, cumulative, sampleStep],
   );
   const empty = !data.matches.length && !previous?.matches.length;
   const unavailable =
@@ -339,9 +340,6 @@ export function Plot({data, previous, rates, mode, metric, selected, onSelect, p
               </span>
             )}
           </div>
-        )}
-        {!bars && !timeline.daily && timeline.edges[1] - timeline.edges[0] === 3600000 && (
-          <small>15 分钟采样 · 按小时查看</small>
         )}
         {expense && (data.unknown > 0 || previous?.unknown > 0) && (
           <small className="warning">仅已定价 · 缺价时段留空</small>

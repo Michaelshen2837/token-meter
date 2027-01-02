@@ -132,7 +132,7 @@ test('long heatmaps page by calendar days with no gaps, dropped partial hours or
   assert.deepEqual(heatWindow(start, start + 1, 100), {start, end: start + 1, pages: 1, page: 0});
 });
 
-import {smoothPath, curveRows} from '../src/panel/curve.js';
+import {smoothPath, curveRows, curveStep} from '../src/panel/curve.js';
 test('cubic paths interpolate samples without overshoot on peaks, flats or short final intervals', () => {
   const points = [
     [0, 0],
@@ -166,4 +166,18 @@ test('fifteen minute samples count actual events and reconcile both cumulative e
   assert.equal(rows.at(-1).end, now);
   assert.equal(rows.at(-1).value, total(r));
   assert.equal(curveRows(r, 'cost', usage.rates, true).at(-1).value, r.cost);
+});
+
+test('adaptive curves preserve totals, cutoff and independent hover intervals', () => {
+  const usage = known();
+  for (const [hours, minutes] of [[1, 1], [24, 15], [168, 240], [720, 720], [2160, 2880], [8760, 11520]]) {
+    const data = aggregate(usage, 'custom', now - hours * 3600000, now, '', '');
+    assert.equal(curveStep(data), minutes * 60000);
+    const rows = curveRows(data, 'n', usage.rates);
+    assert.ok(rows.length <= (hours <= 24 ? 97 : 64));
+    assert.equal(rows.at(-1).end, now);
+    assert.equal(rows.reduce((sum, r) => sum + r.value, 0), total(data));
+    assert.equal(curveRows(data, 'cost', usage.rates, true).at(-1).value, data.cost);
+    if (hours === 168) assert.equal(data.buckets.length, 8);
+  }
 });

@@ -2,7 +2,15 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: var(--gap);
-  align-items: start;
+}
+@media (min-width: 900px) {
+  .leaderboard {
+    display: flex;
+    flex-direction: column;
+  }
+  .leaderboard ol {
+    flex: 1;
+  }
 }
 .leaderboard ol {
   padding: 0;
@@ -27,8 +35,7 @@
   white-space: nowrap;
 }
 .rank-index,
-.share,
-.rank-diff {
+.share {
   font-size: 0.75rem;
   color: var(--muted);
 }
@@ -56,10 +63,6 @@
 }
 .expense i {
   background: var(--line);
-}
-.rank-diff {
-  grid-column: 2/-1;
-  text-align: right;
 }
 .rank-foot {
   margin-top: 8px;

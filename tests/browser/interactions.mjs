@@ -92,8 +92,14 @@ async function overview({page, p, el, click, read, press, active, capture, pick,
   assert.equal(await el('.total-card').evaluate((e) => e.offsetHeight), height);
   await capture('details', '.cards');
   await click('.cost-card>details>summary');
+  assert.equal(await el('.filters #compareToggle').count(), 0);
+  assert.equal(await el('.trend-header #compareToggle').count(), 1);
+  const rankings = await read('.breakdowns');
   await click('#compareToggle');
   await el('.current').waitFor();
+  assert.equal(await read('.breakdowns'), rankings);
+  assert.equal(await el('#chatSort option[value=delta]').count(), 0);
+  assert.doesNotMatch(await read('.plot-meta'), /采样|按小时查看/);
   const samples = async (selector) => (await el(selector).first().getAttribute('d')).split('C').length - 1;
   assert.equal(await samples('.current path'), 75);
   assert.equal(await samples('.previous path'), 96);
@@ -252,7 +258,7 @@ async function navigation({page, p, el, click, read, press, active, capture, pic
 async function recovery({page, p, el, click, read, press, active, capture, pick, menu}) {
   const calls = await page.evaluate(() => mock.calls);
   assert.equal(calls[0].method, 'ui/initialize');
-  assert.equal(calls[0].params.appInfo.version, '2.1.14');
+  assert.equal(calls[0].params.appInfo.version, '2.2.0');
   assert.equal(calls[1].method, 'ui/notifications/initialized');
   assert.equal(calls[2].params.name, 'read_usage');
   await pick('range', '近 7 天');

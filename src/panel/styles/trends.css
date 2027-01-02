@@ -1,3 +1,13 @@
+@container dashboard (width < 30rem) {
+  .trend-header .trend-title {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .trend-header > .inline:last-child:not(.trend-title) {
+    width: 100%;
+    justify-content: space-between;
+  }
+}
 .trend-header {
   gap: 6px;
 }

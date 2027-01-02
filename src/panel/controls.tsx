@@ -221,7 +221,7 @@ function Picker({id, name, value, options, icon, onChange}) {
   );
 }
 export function Filters({state, set, chatOptions, modelOptions, invalid}) {
-  const {range, chat, model, compare} = state;
+  const {range, chat, model} = state;
   return (
     <>
       <div className="filters">
@@ -249,16 +249,6 @@ export function Filters({state, set, chatOptions, modelOptions, invalid}) {
           options={modelOptions}
           onChange={(model) => set({model})}
         />
-        <button
-          id="compareToggle"
-          aria-expanded={compare}
-          aria-controls="analysis"
-          data-tip={compare ? '关闭对比，恢复进入前的筛选和图表' : '查看同期变化'}
-          onClick={() => set({compare: !compare})}
-        >
-          <Icon name="compare" />
-          对比
-        </button>
       </div>
       {range === 'custom' && (
         <DateFields from={state.from} to={state.to} invalid={invalid} onChange={(from, to) => set({from, to})} />

@@ -79,7 +79,7 @@ test('isolated stdio MCP verifies manifests, handshake, resources and usage with
   const json = (path) => JSON.parse(readFileSync(join(root, path), 'utf8'));
   const current = json('plugin.json'),
     compat = json('.codex-plugin/plugin.json');
-  assert.equal(current.version, '2.1.14');
+  assert.equal(current.version, '2.2.0');
   assert.equal(current.version, compat.version);
   assert.deepEqual(current.extensions['com.openai'].interface, compat.interface);
   const home = join(work, 'home');
